@@ -38,6 +38,7 @@ import type {
   SanitizationResult,
 } from '../../features/sanitization/types/redaction.ts';
 import { cn } from '../../utils/cn.ts';
+import { BrandMark } from '../common/BrandLogo.tsx';
 import { AnimatedOutput } from '../motion/MotionPrimitives.tsx';
 import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -597,10 +598,10 @@ export function SplitEditor({
                 className="min-h-8 px-2.5 py-1 text-[var(--text-meta-size)]"
               >
                 {copyStatus === 'copied' ? (
-                  <>
+                  <span className="nv-swap-enter inline-flex items-center gap-1.5">
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Copied</span>
-                  </>
+                  </span>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -639,7 +640,10 @@ export function SplitEditor({
 
             {value.trim().length === 0 ? (
               <div className="flex flex-1 flex-col justify-center p-2">
-                <div className="mx-auto max-w-md space-y-3 rounded-[var(--radius-md)] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                <div className="nv-swap-enter mx-auto max-w-md space-y-3 rounded-[var(--radius-md)] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                  <div className="flex justify-center">
+                    <BrandMark size={30} />
+                  </div>
                   <Badge tone="neutral">Waiting for Input</Badge>
                   <h4 className="nv-text-subsection">Waiting for Input</h4>
                   <p className="nv-text-secondary">
@@ -650,7 +654,10 @@ export function SplitEditor({
               </div>
             ) : isScanning ? (
               <div className="flex flex-1 flex-col justify-center p-2">
-                <div className="mx-auto w-full max-w-md space-y-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                <div className="nv-swap-enter mx-auto w-full max-w-md space-y-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                  <div className="flex justify-center">
+                    <BrandMark size={30} animate />
+                  </div>
                   <Badge tone="accent">Detecting…</Badge>
                   <div className="nv-scan-beam h-1 w-full rounded-full" />
                   <h4 className="nv-text-subsection">Detecting Sensitive Information</h4>
@@ -661,7 +668,10 @@ export function SplitEditor({
               </div>
             ) : autoScanEnabled && isUpdatingPreview ? (
               <div className="flex flex-1 flex-col justify-center p-2">
-                <div className="mx-auto w-full max-w-md space-y-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                <div className="nv-swap-enter mx-auto w-full max-w-md space-y-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                  <div className="flex justify-center">
+                    <BrandMark size={30} animate />
+                  </div>
                   <Badge tone="accent">Updating Preview…</Badge>
                   <div className="nv-scan-beam h-1 w-full rounded-full" />
                   <h4 className="nv-text-subsection">Updating Preview</h4>

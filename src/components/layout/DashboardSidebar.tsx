@@ -57,28 +57,7 @@ export function DashboardSidebar({
             {isExpanded ? (
               <BrandLogo compact />
             ) : (
-              <svg
-                width={34}
-                height={34}
-                viewBox="0 0 64 64"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <rect width="64" height="64" rx="14" fill="#171310" />
-                <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#382D27" strokeWidth="1.5" />
-                <path
-                  d="M19 46V18h5.6l14.8 18.9V18H45v28h-5.4L24.6 26.9V46H19Z"
-                  fill="#D17B55"
-                />
-                <path
-                  d="M11 38.5C18.5 45.2 44.5 34.5 53 25.5"
-                  stroke="#B85F3D"
-                  strokeOpacity="0.8"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <BrandLogo iconOnly />
             )}
           </Link>
 

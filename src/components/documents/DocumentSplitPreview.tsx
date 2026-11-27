@@ -41,6 +41,7 @@ import type {
   SanitizationMode,
 } from '../../features/sanitization/types/redaction.ts';
 import { cn } from '../../utils/cn.ts';
+import { BrandMark } from '../common/BrandLogo.tsx';
 import { HighlightedTextPreview } from '../dashboard/HighlightedTextPreview.tsx';
 import { ResizablePanelHandle } from '../dashboard/ResizablePanelHandle.tsx';
 import { SanitizationOutputPreview } from '../dashboard/SanitizationOutputPreview.tsx';
@@ -431,10 +432,10 @@ export function DocumentSplitPreview(props: DocumentSplitPreviewProps) {
                   className="min-h-8 px-2.5 py-1 text-[var(--text-meta-size)]"
                 >
                   {copyStatus === 'copied' ? (
-                    <>
+                    <span className="nv-swap-enter inline-flex items-center gap-1.5">
                       <Check className="h-3.5 w-3.5 text-[var(--status-success-text)]" aria-hidden="true" />
                       <span>Copied</span>
-                    </>
+                    </span>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -448,8 +449,12 @@ export function DocumentSplitPreview(props: DocumentSplitPreviewProps) {
             <div className="flex flex-1 flex-col gap-3 p-4">
               {isScanning ? (
                 <div className="flex flex-1 items-center justify-center p-4">
-                  <div className="max-w-md space-y-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                  <div className="nv-swap-enter w-full max-w-md space-y-2.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                    <div className="flex justify-center">
+                      <BrandMark size={28} animate />
+                    </div>
                     <Badge tone="accent">Scanning Locally…</Badge>
+                    <div className="nv-scan-beam h-1 w-full rounded-full" />
                     <p className="nv-text-secondary">
                       Running local PII detection across uploaded TXT document…
                     </p>
@@ -491,7 +496,10 @@ export function DocumentSplitPreview(props: DocumentSplitPreviewProps) {
                 </div>
               ) : (
                 <div className="flex flex-1 items-center justify-center p-4">
-                  <div className="max-w-md space-y-2 rounded-[var(--radius-md)] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                  <div className="max-w-md space-y-2.5 rounded-[var(--radius-md)] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-5 text-center">
+                    <div className="flex justify-center">
+                      <BrandMark size={28} />
+                    </div>
                     <Badge tone="neutral">
                       {txtScanResult ? 'Ready to Sanitize' : 'Awaiting Scan'}
                     </Badge>

@@ -1,6 +1,7 @@
 import { ArrowLeft, Compass } from 'lucide-react';
 import { BRAND, ROUTES } from '../lib/constants';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { BrandLogo } from '../components/common/BrandLogo';
 import { LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -11,6 +12,9 @@ export function NotFoundPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
       <Card variant="elevated" className="w-full max-w-md space-y-6 p-8 text-center">
+        <div className="flex justify-center">
+          <BrandLogo compact showTagline />
+        </div>
         <div
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--accent-surface)] text-[var(--accent-secondary)]"
           aria-hidden="true"

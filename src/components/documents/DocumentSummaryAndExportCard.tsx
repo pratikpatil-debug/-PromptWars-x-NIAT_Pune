@@ -369,7 +369,7 @@ export function DocumentSummaryAndExportCard({
                 <p
                   role="status"
                   aria-live="polite"
-                  className="font-mono text-xs text-[var(--status-success-text)]"
+                  className="nv-swap-enter font-mono text-xs text-[var(--status-success-text)]"
                 >
                   {downloadSuccessMessage}
                 </p>

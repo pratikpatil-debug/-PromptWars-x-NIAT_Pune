@@ -389,14 +389,15 @@ export function ConsolidatedAuditPanel() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider-subtle)]">
-                  {filteredOperations.map((op) => {
+                  {filteredOperations.map((op, opIdx) => {
                     const isSelected = inspectedOperation?.operationId === op.operationId;
                     return (
                       <tr
                         key={op.operationId}
+                        style={{ animationDelay: `${Math.min(opIdx * 24, 220)}ms` }}
                         onClick={() => setSelectedOperationId(op.operationId)}
                         className={cn(
-                          'cursor-pointer',
+                          'nv-swap-enter cursor-pointer transition-colors duration-[var(--duration-fast)]',
                           isSelected
                             ? 'bg-[var(--accent-surface)]'
                             : 'hover:bg-[var(--bg-surface-subtle)]',
@@ -465,7 +466,10 @@ export function ConsolidatedAuditPanel() {
             </div>
 
             {/* Privacy-Safe Selected Operation Details */}
-            <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-4 lg:col-span-5">
+            <div
+              key={inspectedOperation?.operationId ?? 'empty-op'}
+              className="nv-swap-enter space-y-3 rounded-[var(--radius-md)] border border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] p-4 lg:col-span-5"
+            >
               {inspectedOperation ? (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">

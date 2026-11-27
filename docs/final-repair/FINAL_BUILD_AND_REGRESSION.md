@@ -6,12 +6,23 @@ All static checks, production build, and unit test suites ran cleanly after the 
 
 - `npm run typecheck` (`tsc -b`): **PASS** (`0` errors)
 - `npm run lint` (`eslint .`): **PASS** (`0` errors, `0` warnings)
-- `npm run build` (`tsc -b && vite build`): **PASS** (`2350` modules transformed, built in `747ms`)
+- `npm run build` (`tsc -b && vite build`): **PASS** (`2350` modules transformed, built in `779ms`)
 - `npm test`: **PASS** (`65` tests across `26` suites: `65` passed, `0` failed, `0` skipped)
   - Includes new Suite F (`tests/sanitization/sanitization.test.ts`) verifying `NO_CHANGES` (`no_pii_detected`, `all_excluded`, `requires_review_only`, `none_selected`) and `verifyTxtDocumentIntegrity` preservation compatibility.
 
 ## 2. Files Changed Summary
 
+- `index.html`
+- `public/nulvyra-logo.svg`
+- `public/nulvyra-favicon.svg`
+- `public/favicon.svg`
+- `src/lib/constants.ts`
+- `src/components/common/BrandLogo.tsx`
+- `src/components/common/EmptyState.tsx`
+- `src/components/common/ErrorBoundary.tsx`
+- `src/components/layout/DashboardSidebar.tsx`
+- `src/components/layout/MobileNavigation.tsx`
+- `src/pages/NotFoundPage.tsx`
 - `src/features/motion/motionContextValue.ts`
 - `src/features/motion/MotionProvider.tsx`
 - `src/app/providers.tsx`
@@ -32,12 +43,17 @@ All static checks, production build, and unit test suites ran cleanly after the 
 - `src/components/dashboard/EntityResultsTable.tsx`
 - `src/components/dashboard/KPIStatCard.tsx`
 - `src/components/dashboard/Timeline.tsx`
+- `src/components/audit/ConsolidatedAuditPanel.tsx`
+- `src/components/dashboard/HighlightedTextPreview.tsx`
+- `src/components/dashboard/EntityDetailsDrawer.tsx`
 - `src/components/documents/DocumentDropzone.tsx`
 - `src/components/documents/DocumentSplitPreview.tsx`
+- `src/components/documents/DocumentSummaryAndExportCard.tsx`
 - `src/features/documents/DocumentSanitizationWorkspace.tsx`
 - `src/features/documents/validation/fileValidator.ts`
 - `src/components/common/ProductPreview.tsx`
 - `src/components/common/HeroPrivacyVisual.tsx`
+- `src/components/landing/FeaturePresentation.tsx`
 - `src/components/landing/WorkflowStep.tsx`
 - `src/components/landing/RedactionModeSelector.tsx`
 - `src/components/landing/WorkspacePreviewShowcase.tsx`

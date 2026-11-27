@@ -1,26 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="nulvyra-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="nulvyra-fav-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#171310" />
       <stop offset="100%" stop-color="#0B0908" />
     </linearGradient>
-    <linearGradient id="nulvyra-copper" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+    <linearGradient id="nulvyra-fav-beam" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#F2ECE7" />
       <stop offset="50%" stop-color="#D17B55" />
-      <stop offset="100%" stop-color="#914E35" />
+      <stop offset="100%" stop-color="#B85F3D" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#nulvyra-bg)" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#382D27" stroke-width="1.5" />
-  <path
-    d="M19 46V18h5.6l14.8 18.9V18H45v28h-5.4L24.6 26.9V46H19Z"
-    fill="url(#nulvyra-copper)"
-  />
-  <path
-    d="M11 38.5C18.5 45.2 44.5 34.5 53 25.5"
-    stroke="#D17B55"
-    stroke-opacity="0.72"
-    stroke-width="2"
-    stroke-linecap="round"
-  />
+  <path d="M12 2h40l10 10v40l-10 10H12L2 52V12L12 2Z" fill="url(#nulvyra-fav-bg)" />
+  <path d="M12.5 3.5h39l9 9v39l-9 9h-39l-9-9v-39l9-9Z" stroke="#382D27" stroke-width="2" />
+  <path d="M16 49V17.5L22.5 14v35H16Z" fill="#D17B55" />
+  <path d="M48 15v31.5L41.5 50V15H48Z" fill="#D17B55" />
+  <path d="M20.5 15h7L43.5 49h-7L20.5 15Z" fill="url(#nulvyra-fav-beam)" />
 </svg>

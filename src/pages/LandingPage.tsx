@@ -127,19 +127,18 @@ export function LandingPage() {
       {/* SECTION C — PRIVACY TRUST STRIP */}
       <section aria-label="Core privacy principles" className="border-b border-[var(--border-secondary)] bg-[var(--bg-surface)]">
         <Container>
-          <ScrollReveal>
-            <div className="grid gap-px bg-[var(--divider-subtle)] border-x border-[var(--divider-subtle)] md:grid-cols-2 lg:grid-cols-4">
-              {TRUST_PRINCIPLES.map((principle, idx) => (
+          <div className="grid gap-px border-x border-[var(--divider-subtle)] bg-[var(--divider-subtle)] md:grid-cols-2 lg:grid-cols-4">
+            {TRUST_PRINCIPLES.map((principle, idx) => (
+              <ScrollReveal key={principle.id} delayMs={idx * 70} className="bg-[var(--bg-surface)]">
                 <TrustItem
-                  key={principle.id}
                   icon={TRUST_ICONS[idx] ?? <Shield className="h-4 w-4" aria-hidden="true" />}
                   label={principle.label}
                   detail={principle.detail}
-                  className="bg-[var(--bg-surface)]"
+                  className="h-full bg-[var(--bg-surface)]"
                 />
-              ))}
-            </div>
-          </ScrollReveal>
+              </ScrollReveal>
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -276,7 +275,7 @@ export function LandingPage() {
                 indexLabel="Feature 01"
                 subtitle="PII Detection"
                 title="KNOW WHAT'S SENSITIVE."
-                description="Planned rule-based classification across email addresses, phone numbers, IPv4 addresses, Indian PAN, Aadhaar-format identifiers, and card candidates with Luhn validation."
+                description="Rule-based classification across email addresses, phone numbers, IPv4 addresses, Indian PAN, Aadhaar-format identifiers, and card candidates with Luhn validation."
                 icon={<ScanSearch className="h-5 w-5" />}
                 className="h-full"
                 visual={
@@ -373,7 +372,7 @@ export function LandingPage() {
                 indexLabel="Feature 05"
                 subtitle="Document Sanitization"
                 title="DOCUMENTS, SAFELY PROCESSED."
-                description="Planned local upload and sanitized export for plain-text TXT documents and structured CSV tables without breaking quotes or rows."
+                description="Local browser upload and sanitized export for plain-text TXT documents and structured CSV tables without breaking quotes or rows."
                 icon={<FileSpreadsheet className="h-5 w-5" />}
                 className="h-full"
                 visual={

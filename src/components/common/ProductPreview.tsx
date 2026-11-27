@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Lock, RotateCcw, EyeOff } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { cn } from '../../utils/cn';
+import { BrandMark } from './BrandLogo';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
@@ -83,7 +84,8 @@ export function ProductPreview() {
 
       {/* Preview Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--divider-subtle)] pb-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <BrandMark size={22} animate={!prefersReducedMotion && activePhase === 1} />
           <span
             className={cn(
               'h-2 w-2 rounded-full transition-colors duration-[var(--duration-normal)]',

@@ -16,6 +16,7 @@ export const ROUTES = {
 export const BRAND = {
   name: 'NULVYRA',
   tagline: 'YOUR IDENTITY STAYS YOURS.',
+  displayTagline: 'Your Identity Stays Yours.',
   supportingHeadline: 'DETECT. PROTECT. SANITIZE.',
   shortDescription:
     'Identify and sanitize sensitive personal information before sharing your documents or raw text. NULVYRA is designed around privacy-first browser processing.',

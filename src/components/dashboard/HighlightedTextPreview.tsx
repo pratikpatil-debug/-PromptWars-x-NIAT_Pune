@@ -133,7 +133,7 @@ export function HighlightedTextPreview({
           aria-label={`${entity.entityLabel}: ${entity.safeDisplayValue}${statusSuffix}. Click to inspect entity metadata.`}
           title={`${entity.entityLabel} · ${entity.validationStatus}${statusSuffix}`}
           className={cn(
-            'inline cursor-pointer rounded-[4px] border px-1 py-0.5 font-mono text-[0.82rem] font-medium transition-colors duration-[var(--duration-fast)]',
+            'inline cursor-pointer rounded-[4px] border px-1 py-0.5 font-mono text-[0.82rem] font-medium nv-transition-interactive hover:-translate-y-[1px]',
             getHighlightToneClasses(entity, selectionBuckets, isActive),
           )}
         >
@@ -171,7 +171,7 @@ export function HighlightedTextPreview({
   return (
     <div
       className={cn(
-        'min-h-[250px] max-h-[420px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-secondary)] bg-[var(--bg-surface-subtle)] p-3.5 font-mono text-[0.84rem] leading-relaxed whitespace-pre-wrap break-words text-[var(--text-primary)]',
+        'nv-swap-enter min-h-[250px] max-h-[420px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-secondary)] bg-[var(--bg-surface-subtle)] p-3.5 font-mono text-[0.84rem] leading-relaxed whitespace-pre-wrap break-words text-[var(--text-primary)]',
         isStale && 'opacity-70',
       )}
     >

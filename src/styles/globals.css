@@ -305,6 +305,26 @@
   }
 }
 
+@keyframes nv-mark-pulse {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.nv-page-fade {
+  animation: nv-enter-fade 240ms var(--ease-standard) both;
+}
+
+.nv-mark-pulse {
+  animation: nv-mark-pulse 1.8s var(--ease-standard) infinite;
+}
+
 .nv-drawer-enter {
   animation: nv-drawer-slide-in var(--duration-drawer) var(--ease-standard) both;
 }
@@ -327,6 +347,8 @@
 :root[data-reduced-motion="true"] .nv-bar-enter,
 :root[data-reduced-motion="true"] .nv-glow-drift,
 :root[data-reduced-motion="true"] .nv-ambient-grid,
+:root[data-reduced-motion="true"] .nv-mark-pulse,
+:root[data-reduced-motion="true"] .nv-page-fade,
 :root[data-motion="reduced"] .nv-hero-enter,
 :root[data-motion="reduced"] .nv-page-enter,
 :root[data-motion="reduced"] .nv-swap-enter,
@@ -334,7 +356,9 @@
 :root[data-motion="reduced"] .nv-drawer-enter,
 :root[data-motion="reduced"] .nv-bar-enter,
 :root[data-motion="reduced"] .nv-glow-drift,
-:root[data-motion="reduced"] .nv-ambient-grid {
+:root[data-motion="reduced"] .nv-ambient-grid,
+:root[data-motion="reduced"] .nv-mark-pulse,
+:root[data-motion="reduced"] .nv-page-fade {
   opacity: 1;
   transform: none;
   animation: none;
@@ -369,7 +393,9 @@
   :root:not([data-motion="full"]) .nv-drawer-enter,
   :root:not([data-motion="full"]) .nv-bar-enter,
   :root:not([data-motion="full"]) .nv-glow-drift,
-  :root:not([data-motion="full"]) .nv-ambient-grid {
+  :root:not([data-motion="full"]) .nv-ambient-grid,
+  :root:not([data-motion="full"]) .nv-mark-pulse,
+  :root:not([data-motion="full"]) .nv-page-fade {
     opacity: 1;
     transform: none;
     animation: none;

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ROUTES } from '../../lib/constants';
 import { cn } from '../../utils/cn';
+import { BrandLogo } from '../common/BrandLogo';
 import { LinkButton } from '../ui/Button';
 
 export interface NavAnchorItem {
@@ -54,6 +55,9 @@ export function MobileNavigation({
         className="min-h-0 overflow-hidden border-t border-[var(--border-secondary)]"
       >
         <div className="flex flex-col gap-1.5 py-4">
+          <div className="mb-2 border-b border-[var(--divider-subtle)] px-1 pb-3">
+            <BrandLogo compact showTagline />
+          </div>
           {items.map((item) => {
             const isActive = activeSectionId === item.id;
             return (

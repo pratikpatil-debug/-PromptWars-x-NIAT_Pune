@@ -45,7 +45,7 @@ export function FeaturePresentation({
               {indexLabel}
             </span>
           </div>
-          <Badge tone="neutral">Planned</Badge>
+          <Badge tone="accent">Local Engine</Badge>
         </div>
 
         <div className="space-y-1.5">

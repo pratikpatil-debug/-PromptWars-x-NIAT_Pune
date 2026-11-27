@@ -5,6 +5,17 @@
 - **Page / Uncaught Exceptions:** `0`
 - **Status:** `ALL_PASSED`
 
+## 0. Brand Identity & Favicon Assets Verification
+
+- `public/nulvyra-logo.svg` & `public/nulvyra-favicon.svg` served with HTTP `200 OK` from Vite dev server (`http://localhost:5173/`).
+- `<head>` declares `<link rel="icon" type="image/svg+xml" href="/nulvyra-favicon.svg" />`, `<link rel="icon" type="image/svg+xml" sizes="any" href="/nulvyra-logo.svg" />`, and `<link rel="apple-touch-icon" href="/nulvyra-logo.svg" />`.
+- Reusable `BrandLogo` / `BrandMark` chamfered geometric N monogram rendered visibly across:
+  - Landing Navbar (`/`) + Mobile Navigation Drawer (`390px`)
+  - Landing Footer (`"NULVYRA"` + `"Your Identity Stays Yours."`)
+  - Dashboard Collapsed & Expanded Sidebar (`/app`) without SVG duplication
+  - Empty / Waiting / Scanning cards, Documents panel, and 404 route (`/route-does-not-exist`)
+- Interactive motion confirmed across Entity inspection drawer (`animationName: "nv-drawer-slide-in"`), `.nv-bar-enter` dashboard bars (`"nv-bar-grow"`), `.nv-swap-enter` activity filters & audit rows (`31` nodes), and TXT document scan/sanitize/export confirmation.
+
 ## 1. Automatic Live Preview Checklist Verification
 
 | Case | Verification Step | Observed Browser Result | Status |

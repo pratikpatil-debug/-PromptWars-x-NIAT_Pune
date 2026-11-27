@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nulvyra-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1512" />
+      <stop offset="100%" stop-color="#0B0908" />
+    </linearGradient>
+    <linearGradient id="nulvyra-pillar" x1="17" y1="14" x2="47" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2ECE7" />
+      <stop offset="55%" stop-color="#D17B55" />
+      <stop offset="100%" stop-color="#914E35" />
+    </linearGradient>
+    <linearGradient id="nulvyra-beam" x1="21" y1="16" x2="43" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2ECE7" />
+      <stop offset="38%" stop-color="#D17B55" />
+      <stop offset="100%" stop-color="#B85F3D" />
+    </linearGradient>
+  </defs>
+  <path d="M13 3h38l10 10v38l-10 10H13L3 51V13L13 3Z" fill="url(#nulvyra-bg)" />
+  <path
+    d="M13.5 4.2h37l9.3 9.3v37l-9.3 9.3h-37l-9.3-9.3v-37l9.3-9.3Z"
+    stroke="#382D27"
+    stroke-width="1.5"
+  />
+  <path d="M14 4.2h16" stroke="#B85F3D" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.75" />
+  <path d="M34 59.8h16" stroke="#914E35" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.65" />
+  <path d="M17 48V18l6-4v34h-6Z" fill="url(#nulvyra-pillar)" />
+  <path d="M47 16v30l-6 4V16h6Z" fill="url(#nulvyra-pillar)" />
+  <path d="M21.5 16h6L42.5 48h-6L21.5 16Z" fill="url(#nulvyra-beam)" />
+  <path d="M22.3 16.8h4.4l4.6 9.8h-4.4l-4.6-9.8Z" fill="#F2ECE7" fill-opacity="0.22" />
+</svg>

@@ -88,7 +88,7 @@ export function EntityDetailsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-[var(--bg-overlay)]"
+        className="nv-page-fade fixed inset-0 bg-[var(--bg-overlay)]"
         aria-hidden="true"
         onClick={onClose}
       />

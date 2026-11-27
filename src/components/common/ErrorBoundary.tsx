@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { BRAND, ROUTES } from '../../lib/constants';
+import { ROUTES } from '../../lib/constants';
+import { BrandLogo } from './BrandLogo';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 
@@ -47,10 +48,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             >
               <ShieldAlert className="h-6 w-6" />
             </div>
+            <div className="flex justify-center">
+              <BrandLogo compact showTagline />
+            </div>
             <div className="space-y-2">
-              <p className="nv-text-meta uppercase tracking-widest text-[var(--accent-secondary)]">
-                {BRAND.name}
-              </p>
               <h1 className="nv-text-page">Display Error Recovered</h1>
               <p className="nv-text-secondary">
                 An unexpected rendering problem occurred. No data was transmitted externally.
