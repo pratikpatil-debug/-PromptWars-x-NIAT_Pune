@@ -23,12 +23,15 @@ import {
   type SelectionBuckets,
 } from '../../features/sanitization/selection/entitySelectionManager.ts';
 import type {
-  EntitySelectionState,
   ManualRedactionSelection,
   SanitizationResult,
 } from '../../features/sanitization/types/redaction.ts';
+import {
+  getSelectionStatusBadge,
+  getValidationBadgeTone,
+} from '../../lib/sanitizationLabels.ts';
 import { cn } from '../../utils/cn.ts';
-import { Badge, type BadgeTone } from '../ui/Badge.tsx';
+import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import {
@@ -51,42 +54,6 @@ export interface EntityResultsTableProps {
   onToggleCategorySelection: (category: DetectionEntityType, shouldSelect: boolean) => void;
   onRemoveManualSelection: (id: string) => void;
   onInspectEntity: (entity: DetectedEntity) => void;
-}
-
-function getValidationBadgeTone(status: DetectionValidationStatus): BadgeTone {
-  switch (status) {
-    case 'CHECKSUM_VALID':
-      return 'success';
-    case 'FORMAT_MATCH':
-      return 'accent';
-    case 'CONTEXTUAL_CANDIDATE':
-    case 'HEURISTIC_CANDIDATE':
-      return 'warning';
-    case 'CHECKSUM_INVALID':
-    case 'REJECTED':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
-
-function getSelectionStatusBadge(
-  state: EntitySelectionState,
-  wasSanitized: boolean,
-): { label: string; tone: BadgeTone } {
-  if (wasSanitized && state === 'selected') {
-    return { label: 'Sanitized', tone: 'success' };
-  }
-  switch (state) {
-    case 'selected':
-      return { label: 'Selected', tone: 'accent' };
-    case 'excluded':
-      return { label: 'Excluded', tone: 'neutral' };
-    case 'requires_review':
-      return { label: 'Requires Review', tone: 'warning' };
-    case 'invalid':
-      return { label: 'Invalid', tone: 'danger' };
-  }
 }
 
 export function EntityResultsTable({
@@ -136,7 +103,7 @@ export function EntityResultsTable({
     const baseTabs: CategoryTabOption[] = [
       { id: 'all', label: 'All', count: entities.length },
       ...MANDATORY_DETECTOR_DESCRIPTORS.map((desc) => ({
-        id: desc.id as CategoryFilterValue,
+        id: desc.id,
         label: desc.label,
         count: counts.get(desc.id) ?? 0,
       })),

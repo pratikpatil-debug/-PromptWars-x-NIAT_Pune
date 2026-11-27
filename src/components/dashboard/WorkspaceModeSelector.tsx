@@ -15,6 +15,13 @@ export interface WorkspaceModeSelectorProps {
   onSelectPreset: (presetId: SanitizationPresetId) => void;
 }
 
+const DEFAULT_REDACTION_MODE = {
+  id: 'full_mask' as const,
+  title: 'Full Mask',
+  description: 'Replaces each matched entity with an explicit [REDACTED] marker.',
+  example: '[REDACTED]',
+};
+
 export function WorkspaceModeSelector({
   selectedMode,
   onSelectMode,
@@ -22,7 +29,7 @@ export function WorkspaceModeSelector({
   onSelectPreset,
 }: WorkspaceModeSelectorProps) {
   const activeOption =
-    PLANNED_REDACTION_MODES.find((m) => m.id === selectedMode) ?? PLANNED_REDACTION_MODES[0]!;
+    PLANNED_REDACTION_MODES.find((m) => m.id === selectedMode) ?? DEFAULT_REDACTION_MODE;
   const activePresetMeta = SANITIZATION_PRESETS.find((p) => p.id === selectedPreset);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {

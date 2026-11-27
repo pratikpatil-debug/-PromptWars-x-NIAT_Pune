@@ -1,5 +1,6 @@
 import { History, ArrowRight, ScanSearch, ShieldCheck, FileText, Download } from 'lucide-react';
 import { ROUTES } from '../../lib/constants.ts';
+import { SANITIZATION_MODE_SHORT_LABELS } from '../../lib/sanitizationLabels.ts';
 import { useDashboardUI } from '../../features/dashboard/useDashboardUI.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Card } from '../ui/Card.tsx';
@@ -11,12 +12,6 @@ const EVENT_TYPE_PREVIEW = [
   'Document file processed',
   'Sanitized file exported',
 ] as const;
-
-const MODE_LABEL = {
-  full_mask: 'Full Mask',
-  partial_mask: 'Partial Mask',
-  pseudonymize: 'Pseudonymize',
-} as const;
 
 export function ActivityFeed() {
   const { recentScanEvents } = useDashboardUI();
@@ -82,7 +77,7 @@ export function ActivityFeed() {
                             : `Scan · ${evt.totalOccurrences} match${evt.totalOccurrences === 1 ? '' : 'es'} (${evt.uniqueEntities} unique)`}
                   </p>
                   <p className="nv-text-meta font-mono">
-                    {evt.modeUsed ? MODE_LABEL[evt.modeUsed] : evt.presetLabel} ·{' '}
+                    {evt.modeUsed ? SANITIZATION_MODE_SHORT_LABELS[evt.modeUsed] : evt.presetLabel} ·{' '}
                     {evt.durationMs} ms
                   </p>
                 </div>

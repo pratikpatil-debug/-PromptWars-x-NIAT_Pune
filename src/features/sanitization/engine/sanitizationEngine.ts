@@ -3,6 +3,7 @@ import { DEFAULT_FULL_MASK_TOKEN } from '../modes/fullMaskEngine.ts';
 import type { PlaceholderRegistry } from '../placeholders/placeholderRegistry.ts';
 import { cloneDefaultPartialPolicies } from '../policies/maskingPolicyRegistry.ts';
 import { buildSanitizedOutput } from './outputBuilder.ts';
+import { nowMs } from '../../../utils/timing.ts';
 import { planReplacements } from './replacementPlanner.ts';
 import type {
   ManualRedactionSelection,
@@ -60,13 +61,6 @@ export interface SanitizeTextInput {
   fullMaskToken?: string;
   partialPolicies?: PartialMaskPolicyMap;
   placeholderRegistry?: PlaceholderRegistry;
-}
-
-function nowMs(): number {
-  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
-    return performance.now();
-  }
-  return Date.now();
 }
 
 /**

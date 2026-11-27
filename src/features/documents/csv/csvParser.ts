@@ -24,7 +24,7 @@ export const SYNTHETIC_SAMPLE_CSV = [
   'Rohan Verma,demo@example.test,+91-9876543210,ABCDE1234F,, "22B Baker St, Lane 4",No PII in this trailing comment',
 ].join('\n');
 
-export function getDefaultColumnLetterLabel(columnIndex: number): string {
+function getDefaultColumnLetterLabel(columnIndex: number): string {
   let num = columnIndex;
   let letters = '';
   while (num >= 0) {

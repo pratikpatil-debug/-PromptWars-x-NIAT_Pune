@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, ShieldAlert, Eye, EyeOff, CheckSquare, Square } from 'lucide-react';
+import {
+  getValidationBadgeTone,
+  SANITIZATION_MODE_LABELS,
+} from '../../lib/sanitizationLabels.ts';
+import { trapKeyboardFocusInContainer } from '../../utils/focusTrap.ts';
 import type { DetectedEntity } from '../../features/detection/types/detection.ts';
 import { applyFullMask, validateFullMaskToken } from '../../features/sanitization/modes/fullMaskEngine.ts';
 import { applyPartialMask } from '../../features/sanitization/modes/partialMaskEngine.ts';
@@ -36,6 +41,7 @@ export function EntityDetailsDrawer({
   onClose,
 }: EntityDetailsDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
   const [revealedEntityId, setRevealedEntityId] = useState<string | null>(null);
 
   const revealRaw = entity !== null && revealedEntityId === entity.id;
@@ -45,13 +51,15 @@ export function EntityDetailsDrawer({
       return;
     }
 
-    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
+        return;
       }
+      trapKeyboardFocusInContainer(dialogRef.current, event);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -87,13 +95,16 @@ export function EntityDetailsDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div
-        className="nv-page-fade fixed inset-0 bg-[var(--bg-overlay)]"
+      <button
+        type="button"
+        tabIndex={-1}
         aria-hidden="true"
+        className="nv-page-fade fixed inset-0 bg-[var(--bg-overlay)]"
         onClick={onClose}
       />
 
       <aside
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="entity-drawer-title"
@@ -190,15 +201,7 @@ export function EntityDetailsDrawer({
             <div className="flex items-center justify-between gap-4">
               <dt className="nv-text-meta">Validation Status</dt>
               <dd>
-                <Badge
-                  tone={
-                    entity.validationStatus === 'CHECKSUM_VALID'
-                      ? 'success'
-                      : entity.validationStatus === 'FORMAT_MATCH'
-                        ? 'accent'
-                        : 'warning'
-                  }
-                >
+                <Badge tone={getValidationBadgeTone(entity.validationStatus)}>
                   {entity.validationStatus}
                 </Badge>
               </dd>
@@ -210,9 +213,9 @@ export function EntityDetailsDrawer({
             <h3 className="nv-text-label">Mode Transformation Preview</h3>
             <div className="space-y-2">
               {[
-                { id: 'full_mask', title: 'Full Mask', output: fullMaskPreview },
-                { id: 'partial_mask', title: 'Partial Mask', output: partialMaskPreview },
-                { id: 'pseudonymize', title: 'Consistent Pseudonymization', output: pseudoPreview },
+                { id: 'full_mask' as const, title: SANITIZATION_MODE_LABELS.full_mask, output: fullMaskPreview },
+                { id: 'partial_mask' as const, title: SANITIZATION_MODE_LABELS.partial_mask, output: partialMaskPreview },
+                { id: 'pseudonymize' as const, title: SANITIZATION_MODE_LABELS.pseudonymize, output: pseudoPreview },
               ].map((item) => {
                 const active = item.id === selectedMode;
                 return (

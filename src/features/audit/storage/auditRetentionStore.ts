@@ -173,6 +173,10 @@ export function saveAuditMetadataSnapshot(
   }
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function loadPersistedAuditSnapshot(
   storage?: Storage | null,
 ): RetentionResult<PersistedAuditSnapshot | null> {
@@ -188,8 +192,9 @@ export function loadPersistedAuditSnapshot(
     if (!raw) {
       return { ok: true, value: null };
     }
-    const parsed = JSON.parse(raw) as Partial<PersistedAuditSnapshot>;
+    const parsed: unknown = JSON.parse(raw);
     if (
+      !isPlainRecord(parsed) ||
       parsed.version !== 1 ||
       !Array.isArray(parsed.operations) ||
       !Array.isArray(parsed.events) ||

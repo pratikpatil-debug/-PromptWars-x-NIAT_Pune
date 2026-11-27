@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
@@ -37,6 +36,10 @@ import type {
   SanitizationMode,
   SanitizationResult,
 } from '../../features/sanitization/types/redaction.ts';
+import {
+  getSplitPaneStyle,
+  SANITIZATION_MODE_LABELS,
+} from '../../lib/sanitizationLabels.ts';
 import { cn } from '../../utils/cn.ts';
 import { BrandMark } from '../common/BrandLogo.tsx';
 import { AnimatedOutput } from '../motion/MotionPrimitives.tsx';
@@ -48,12 +51,6 @@ import { SanitizationOutputPreview } from './SanitizationOutputPreview.tsx';
 
 const MIN_SPLIT = 30;
 const MAX_SPLIT = 70;
-
-const MODE_DISPLAY_NAMES: Record<SanitizationMode, string> = {
-  full_mask: 'Full Mask',
-  partial_mask: 'Partial Mask',
-  pseudonymize: 'Consistent Pseudonymization',
-};
 
 type MobilePaneMode = 'original' | 'sanitized' | 'stacked';
 
@@ -341,7 +338,7 @@ export function SplitEditor({
         <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
           Active Mode:{' '}
           <strong className="font-medium text-[var(--copper-bright)]">
-            {MODE_DISPLAY_NAMES[selectedMode]}
+            {SANITIZATION_MODE_LABELS[selectedMode]}
           </strong>
         </span>
       </div>
@@ -349,7 +346,7 @@ export function SplitEditor({
       {/* Resizable Split-Screen Container */}
       <div
         ref={containerRef}
-        style={{ '--split-left': `${splitPercent}%` } as CSSProperties}
+        style={getSplitPaneStyle(splitPercent)}
         className={cn(
           'flex flex-col gap-4 md:flex-row md:items-stretch md:gap-0',
           isDragging && 'select-none',
@@ -774,7 +771,7 @@ export function SplitEditor({
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--divider-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5">
             <span className="font-mono text-[var(--text-meta-size)] text-[var(--text-secondary)]">
-              Mode: {MODE_DISPLAY_NAMES[selectedMode]}
+              Mode: {SANITIZATION_MODE_LABELS[selectedMode]}
               {hasSanitizedOutput && sanitizationResult
                 ? ` · ${sanitizationResult.summary.totalSanitizedOccurrences} replaced`
                 : ''}

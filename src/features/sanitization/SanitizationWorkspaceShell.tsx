@@ -245,7 +245,7 @@ export function SanitizationWorkspaceShell() {
 
   const summaryItems: ReadonlyArray<{ id: DetectionEntityType; label: string }> = [
     ...MANDATORY_DETECTOR_DESCRIPTORS.map((d) => ({
-      id: d.id as DetectionEntityType,
+      id: d.id,
       label: d.label,
     })),
   ];

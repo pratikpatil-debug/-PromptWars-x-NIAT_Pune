@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { MotionContext, type MotionPreference } from './motionContextValue.ts';
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+import {
+  MotionContext,
+  REDUCED_MOTION_QUERY,
+  type MotionPreference,
+} from './motionContextValue.ts';
 
 function readOsReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

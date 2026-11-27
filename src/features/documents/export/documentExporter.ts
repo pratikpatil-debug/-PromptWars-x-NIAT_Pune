@@ -41,7 +41,7 @@ export function buildSafeSanitizedFileName(
 /**
  * Encodes text cleanly in the selected encoding while keeping line endings untouched.
  */
-export function encodeTextWithEncoding(
+function encodeTextWithEncoding(
   text: string,
   encoding: SupportedTextEncoding,
 ): Uint8Array {

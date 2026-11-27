@@ -16,6 +16,7 @@ import { detectDatesOfBirth } from '../detectors/advanced/dateOfBirthDetector.ts
 import { detectAddressCandidates } from '../detectors/advanced/addressDetector.ts';
 import { detectPersonNameCandidates } from '../detectors/advanced/personNameDetector.ts';
 
+import { nowMs } from '../../../utils/timing.ts';
 import { groupDetectedEntities } from '../grouping/duplicateGrouper.ts';
 import { resolveOverlappingCandidates } from '../overlap/overlapResolver.ts';
 import type {
@@ -52,13 +53,6 @@ const ADVANCED_DETECTOR_MAP: Record<AdvancedEntityType, DetectorFn> = {
   address: detectAddressCandidates,
   person_name: detectPersonNameCandidates,
 };
-
-function nowMs(): number {
-  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
-    return performance.now();
-  }
-  return Date.now();
-}
 
 function createEmptyResult(
   options: DetectionOptions,

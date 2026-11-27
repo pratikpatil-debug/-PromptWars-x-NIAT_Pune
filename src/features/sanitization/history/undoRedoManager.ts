@@ -1,6 +1,6 @@
 import type { SanitizationConfigSnapshot } from '../types/redaction.ts';
 
-export const MAX_UNDO_HISTORY = 25;
+const MAX_UNDO_HISTORY = 25;
 
 export interface UndoRedoStack {
   past: ReadonlyArray<SanitizationConfigSnapshot>;

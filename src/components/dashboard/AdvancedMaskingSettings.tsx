@@ -310,7 +310,7 @@ export function AdvancedMaskingSettings({
                     value={activePolicy.maskChar}
                     onChange={(event) =>
                       onUpdatePartialPolicy(selectedPolicyTab, {
-                        maskChar: event.target.value as '*' | 'X',
+                        maskChar: event.target.value === 'X' ? 'X' : '*',
                       })
                     }
                     className="min-h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)]"

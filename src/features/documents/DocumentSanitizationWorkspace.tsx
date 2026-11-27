@@ -23,7 +23,6 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { buildCsvComparison } from '../comparison/engine/csvDiffEngine.ts';
 import { buildTextComparison } from '../comparison/engine/textDiffEngine.ts';
-import type { AuditCategoryBreakdown } from '../audit/types/audit.ts';
 import { useDashboardUI } from '../dashboard/useDashboardUI.ts';
 import type {
   DetectedEntity,
@@ -36,6 +35,7 @@ import {
 } from '../sanitization/manual-redaction/manualRedactionManager.ts';
 import {
   approveReviewEntities,
+  EMPTY_SELECTION_BUCKETS,
   excludeAllEntities,
   initializeEntitySelections,
   selectAllEntities,
@@ -47,6 +47,12 @@ import type {
   CustomTermRule,
   ManualRedactionSelection,
 } from '../sanitization/types/redaction.ts';
+import {
+  buildCsvSanitizedAuditOperation,
+  buildDocumentConfigLog,
+  buildDocumentLifecycleFailureOperation,
+  buildTxtSanitizedAuditOperation,
+} from './documentAuditBuilders.ts';
 import {
   parseCsvDocument,
   SYNTHETIC_SAMPLE_CSV,
@@ -92,12 +98,6 @@ import {
   type RawDocumentInput,
 } from './validation/fileValidator.ts';
 
-const EMPTY_BUCKETS: SelectionBuckets = {
-  selectedEntityIds: [],
-  excludedEntityIds: [],
-  requiresReviewEntityIds: [],
-};
-
 export function DocumentSanitizationWorkspace() {
   const {
     selectedMode,
@@ -137,7 +137,7 @@ export function DocumentSanitizationWorkspace() {
 
   // TXT Scan & Selection State
   const [txtScanResult, setTxtScanResult] = useState<DetectionEngineResult | null>(null);
-  const [txtSelectionBuckets, setTxtSelectionBuckets] = useState<SelectionBuckets>(EMPTY_BUCKETS);
+  const [txtSelectionBuckets, setTxtSelectionBuckets] = useState<SelectionBuckets>(EMPTY_SELECTION_BUCKETS);
   const [txtManualSelections, setTxtManualSelections] = useState<
     ReadonlyArray<ManualRedactionSelection>
   >([]);
@@ -238,7 +238,7 @@ export function DocumentSanitizationWorkspace() {
 
   const resetScanAndOutputs = () => {
     setTxtScanResult(null);
-    setTxtSelectionBuckets(EMPTY_BUCKETS);
+    setTxtSelectionBuckets(EMPTY_SELECTION_BUCKETS);
     setTxtManualSelections([]);
     setTxtCustomTerms([]);
     setCsvMatches([]);
@@ -567,44 +567,25 @@ export function DocumentSanitizationWorkspace() {
           `Inspected ${scanRes.totalInspectedCells.toLocaleString()} CSV cell(s): ${scanRes.totalOccurrences} detection(s) (${scanRes.uniqueEntities} unique).`,
         );
       }
-      if (activeDocOperationId && metadata.normalizedExtension) {
-        markOperationExported(
-          activeDocOperationId,
-          metadata.normalizedExtension === 'txt' ? 'TXT' : 'CSV',
-        );
-      }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         setProcessingPhase('CANCELLED');
         setStatusNotice('Document detection scan cancelled. Original parsed document preserved.');
         if (metadata?.normalizedExtension) {
-          recordUnifiedOperation({
-            sourceType: metadata.normalizedExtension,
-            documentFormat: metadata.normalizedExtension === 'txt' ? 'TXT' : 'CSV',
-            status: 'CANCELLED',
-            durationMs: 0,
-            uniqueEntitiesDetected: 0,
-            totalOccurrencesDetected: 0,
-            totalOccurrencesSanitized: 0,
-            excludedOccurrences: 0,
-            requiresReviewOccurrences: 0,
-            rejectedFalsePositives: 0,
-            manualRedactionsCount: 0,
-            categoryBreakdown: [],
-            integrityStatus: 'NOT_APPLICABLE',
-            exportInitiated: false,
-            configLog: {
-              detectionPreset,
-              enabledAdvancedCategoriesCount:
-                detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-              enabledCategories:
-                detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-              sanitizationMode: selectedMode,
-              sanitizationPresetUsed: sanitizationPreset,
-              encodingUsed: metadata.selectedEncoding,
-            },
-            notes: ['Document scan cancelled safely by user.'],
-          });
+          recordUnifiedOperation(
+            buildDocumentLifecycleFailureOperation({
+              ext: metadata.normalizedExtension,
+              status: 'CANCELLED',
+              configLog: buildDocumentConfigLog({
+                detectionPreset,
+                enabledAdvancedCategories,
+                selectedMode,
+                sanitizationPreset,
+                encodingUsed: metadata.selectedEncoding,
+              }),
+              notes: ['Document scan cancelled safely by user.'],
+            }),
+          );
         }
         return;
       }
@@ -615,33 +596,20 @@ export function DocumentSanitizationWorkspace() {
           : 'Document scan failed unexpectedly inside browser processing.';
       setDocError(errMsg);
       if (metadata?.normalizedExtension) {
-        recordUnifiedOperation({
-          sourceType: metadata.normalizedExtension,
-          documentFormat: metadata.normalizedExtension === 'txt' ? 'TXT' : 'CSV',
-          status: 'FAILED',
-          durationMs: 0,
-          uniqueEntitiesDetected: 0,
-          totalOccurrencesDetected: 0,
-          totalOccurrencesSanitized: 0,
-          excludedOccurrences: 0,
-          requiresReviewOccurrences: 0,
-          rejectedFalsePositives: 0,
-          manualRedactionsCount: 0,
-          categoryBreakdown: [],
-          integrityStatus: 'FAILED',
-          exportInitiated: false,
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-            encodingUsed: metadata.selectedEncoding,
-          },
-          notes: [errMsg],
-        });
+        recordUnifiedOperation(
+          buildDocumentLifecycleFailureOperation({
+            ext: metadata.normalizedExtension,
+            status: 'FAILED',
+            configLog: buildDocumentConfigLog({
+              detectionPreset,
+              enabledAdvancedCategories,
+              selectedMode,
+              sanitizationPreset,
+              encodingUsed: metadata.selectedEncoding,
+            }),
+            notes: [errMsg],
+          }),
+        );
       }
     } finally {
       if (scanAbortRef.current === controller) {
@@ -687,37 +655,22 @@ export function DocumentSanitizationWorkspace() {
           setProcessingPhase('FAILED');
           const errMsg = result.sanitizationResult.error ?? 'TXT sanitization failed.';
           setDocError(errMsg);
-          recordUnifiedOperation({
-            sourceType: 'txt',
-            documentFormat: 'TXT',
-            status: 'FAILED',
-            durationMs: result.sanitizationResult.summary.durationMs,
-            uniqueEntitiesDetected: txtScanResult.uniqueEntities,
-            totalOccurrencesDetected: txtScanResult.totalOccurrences,
-            totalOccurrencesSanitized: 0,
-            excludedOccurrences: result.excludedOccurrences,
-            requiresReviewOccurrences: result.requiresReviewOccurrences,
-            rejectedFalsePositives: txtScanResult.rejectedCandidates.length,
-            manualRedactionsCount: resolvedTxtManualSelections.length,
-            categoryBreakdown: [],
-            integrityStatus: 'FAILED',
-            exportInitiated: false,
-            documentMetrics: {
-              charCount: txtData.charCount,
-              lineCount: txtData.lineCount,
-            },
-            configLog: {
-              detectionPreset,
-              enabledAdvancedCategoriesCount:
-                detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-              enabledCategories:
-                detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-              sanitizationMode: selectedMode,
-              sanitizationPresetUsed: sanitizationPreset,
-              encodingUsed: metadata.selectedEncoding,
-            },
-            notes: [errMsg],
-          });
+          recordUnifiedOperation(
+            buildTxtSanitizedAuditOperation({
+              txtData,
+              scanResult: txtScanResult,
+              sanitized: result,
+              manualSelectionsCount: resolvedTxtManualSelections.length,
+              configLog: buildDocumentConfigLog({
+                detectionPreset,
+                enabledAdvancedCategories,
+                selectedMode,
+                sanitizationPreset,
+                encodingUsed: metadata.selectedEncoding,
+              }),
+              errorMessage: errMsg,
+            }),
+          );
           return;
         }
 
@@ -748,47 +701,22 @@ export function DocumentSanitizationWorkspace() {
           true,
         );
 
-        const txtCatBreakdown: AuditCategoryBreakdown[] =
-          result.sanitizationResult.summary.categoriesProcessed.map((cat) => ({
-            category: cat.category,
-            label: cat.label,
-            detectedOccurrences: cat.occurrences,
-            uniqueEntities: cat.uniqueCount,
-            sanitizedOccurrences: cat.occurrences,
-          }));
-
-        const txtOpId = recordUnifiedOperation({
-          sourceType: 'txt',
-          documentFormat: 'TXT',
-          status: report.passed ? 'COMPLETED' : 'PARTIAL',
-          durationMs: result.sanitizationResult.summary.durationMs,
-          uniqueEntitiesDetected: txtScanResult.uniqueEntities,
-          totalOccurrencesDetected:
-            txtScanResult.totalOccurrences + result.sanitizationResult.summary.manualRedactionsCount,
-          totalOccurrencesSanitized: result.sanitizationResult.summary.totalSanitizedOccurrences,
-          excludedOccurrences: result.excludedOccurrences,
-          requiresReviewOccurrences: result.requiresReviewOccurrences,
-          rejectedFalsePositives: txtScanResult.rejectedCandidates.length,
-          manualRedactionsCount: result.sanitizationResult.summary.manualRedactionsCount,
-          categoryBreakdown: txtCatBreakdown,
-          integrityStatus: report.passed ? 'VERIFIED' : 'WARNING',
-          exportInitiated: false,
-          documentMetrics: {
-            charCount: txtData.charCount,
-            lineCount: txtData.lineCount,
-          },
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-            encodingUsed: metadata.selectedEncoding,
-          },
-          notes: report.warnings,
-        });
+        const txtOpId = recordUnifiedOperation(
+          buildTxtSanitizedAuditOperation({
+            txtData,
+            scanResult: txtScanResult,
+            sanitized: result,
+            manualSelectionsCount: resolvedTxtManualSelections.length,
+            configLog: buildDocumentConfigLog({
+              detectionPreset,
+              enabledAdvancedCategories,
+              selectedMode,
+              sanitizationPreset,
+              encodingUsed: metadata.selectedEncoding,
+            }),
+            report,
+          }),
+        );
         setActiveDocOperationId(txtOpId);
 
         setProcessingPhase(report.passed ? 'READY_TO_EXPORT' : 'WARNING');
@@ -835,66 +763,23 @@ export function DocumentSanitizationWorkspace() {
           true,
         );
 
-        const csvCatMap = new Map<string, AuditCategoryBreakdown>();
-        for (const m of csvMatches) {
-          const existing = csvCatMap.get(m.entity.entityType);
-          const isSanitized = m.selectionState === 'selected' ? 1 : 0;
-          if (existing) {
-            existing.detectedOccurrences += 1;
-            existing.sanitizedOccurrences += isSanitized;
-          } else {
-            csvCatMap.set(m.entity.entityType, {
-              category: m.entity.entityType,
-              label: m.entity.entityLabel,
-              detectedOccurrences: 1,
-              uniqueEntities: 1,
-              sanitizedOccurrences: isSanitized,
-            });
-          }
-        }
-
-        const csvOpId = recordUnifiedOperation({
-          sourceType: 'csv',
-          documentFormat: 'CSV',
-          status: report.hasPartialIssues || !report.passed ? 'PARTIAL' : 'COMPLETED',
-          durationMs: result.durationMs,
-          uniqueEntitiesDetected: result.uniqueEntities,
-          totalOccurrencesDetected: result.totalDetectedOccurrences,
-          totalOccurrencesSanitized: result.sanitizedOccurrences,
-          excludedOccurrences: result.excludedOccurrences,
-          requiresReviewOccurrences: result.requiresReviewOccurrences,
-          rejectedFalsePositives: 0,
-          manualRedactionsCount: 0,
-          categoryBreakdown: Array.from(csvCatMap.values()),
-          integrityStatus: report.passed ? 'VERIFIED' : 'WARNING',
-          exportInitiated: false,
-          documentMetrics: {
-            rowCount: csvData.totalRows,
-            columnCount: csvData.totalColumns,
-            inspectedCellCount: result.totalInspectedCells,
-            sanitizedCellCount: result.sanitizedCellCount,
-            skippedRowCount: result.skippedRowsCount,
-            parserWarningsCount: csvData.parsingWarnings.length,
-          },
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-            delimiterUsed: csvData.delimiter,
-            encodingUsed: metadata.selectedEncoding,
-            hasHeaderRow: csvData.hasHeaderRow,
-            scanHeadersEnabled: csvData.scanHeadersEnabled,
-            selectedColumnIndices: csvData.columns
-              .filter((c) => c.selectedForScan)
-              .map((c) => c.columnIndex),
-            formulaPolicy,
-          },
-          notes: [...csvData.parsingWarnings, ...report.warnings],
-        });
+        const csvOpId = recordUnifiedOperation(
+          buildCsvSanitizedAuditOperation({
+            csvData,
+            matches: csvMatches,
+            sanitized: result,
+            report,
+            configLog: buildDocumentConfigLog({
+              detectionPreset,
+              enabledAdvancedCategories,
+              selectedMode,
+              sanitizationPreset,
+              encodingUsed: metadata.selectedEncoding,
+              csvData,
+              formulaPolicy,
+            }),
+          }),
+        );
         setActiveDocOperationId(csvOpId);
 
         setProcessingPhase(report.passed ? 'READY_TO_EXPORT' : 'WARNING');
@@ -902,12 +787,6 @@ export function DocumentSanitizationWorkspace() {
           report.passed
             ? `CSV sanitized (${result.sanitizedCellCount} cell(s) updated) and verified. Ready for download.`
             : 'CSV sanitized with row or integrity warnings. Review details before export.',
-        );
-      }
-      if (activeDocOperationId && metadata.normalizedExtension) {
-        markOperationExported(
-          activeDocOperationId,
-          metadata.normalizedExtension === 'txt' ? 'TXT' : 'CSV',
         );
       }
     } catch (error) {
@@ -1292,10 +1171,11 @@ export function DocumentSanitizationWorkspace() {
               end,
               txtManualSelections.length,
             );
-            if (!created.selection) {
+            const selection = created.selection;
+            if (!selection) {
               return created.error ?? 'Invalid selection range.';
             }
-            setTxtManualSelections((prev) => [...prev, created.selection!]);
+            setTxtManualSelections((prev) => [...prev, selection]);
             return null;
           }}
           onRemoveTxtManualSelection={(id) =>

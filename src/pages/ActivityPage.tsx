@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ROUTES } from '../lib/constants.ts';
+import { SANITIZATION_MODE_LABELS } from '../lib/sanitizationLabels.ts';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { getRelativeDateGroupLabel } from '../features/audit/storage/auditRetentionStore.ts';
 import { useDashboardUI } from '../features/dashboard/useDashboardUI.ts';
@@ -70,12 +71,6 @@ const PLANNED_EVENT_BLUEPRINT: ReadonlyArray<TimelineItemData> = [
   },
 ];
 
-const MODE_LABEL = {
-  full_mask: 'Full Mask',
-  partial_mask: 'Partial Mask',
-  pseudonymize: 'Consistent Pseudonymization',
-} as const;
-
 export function ActivityPage() {
   useDocumentTitle('Activity & Audit Reports');
   const { unifiedAuditEvents, unifiedOperations } = useDashboardUI();
@@ -88,7 +83,7 @@ export function ActivityPage() {
           id: evt.eventId,
           title: evt.title,
           description: evt.description,
-          meta: `${evt.localDateKey} · ${evt.localTimeLabel}${evt.modeUsed ? ` · ${MODE_LABEL[evt.modeUsed]}` : ''}`,
+          meta: `${evt.localDateKey} · ${evt.localTimeLabel}${evt.modeUsed ? ` · ${SANITIZATION_MODE_LABELS[evt.modeUsed]}` : ''}`,
           statusLabel: evt.sourceType.toUpperCase(),
           statusTone: evt.status,
           icon:

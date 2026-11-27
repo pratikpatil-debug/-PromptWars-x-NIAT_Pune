@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { FORMULA_INJECTION_DISCLAIMER } from '../../features/documents/export/formulaInjectionGuard.ts';
+import { SANITIZATION_MODE_LABELS } from '../../lib/sanitizationLabels.ts';
 import { formatByteSize } from '../../features/documents/validation/fileValidator.ts';
 import type {
   CsvFormulaPolicy,
@@ -25,12 +26,6 @@ import type { SanitizationMode } from '../../features/sanitization/types/redacti
 import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
-
-const MODE_LABEL: Record<SanitizationMode, string> = {
-  full_mask: 'Full Mask',
-  partial_mask: 'Partial Mask',
-  pseudonymize: 'Consistent Pseudonymization',
-};
 
 export interface DocumentSummaryAndExportCardProps {
   docKind: 'txt' | 'csv';
@@ -98,7 +93,7 @@ export function DocumentSummaryAndExportCard({
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="accent">{MODE_LABEL[selectedMode]}</Badge>
+            <Badge tone="accent">{SANITIZATION_MODE_LABELS[selectedMode]}</Badge>
             <Badge tone={integrityReport.passed ? 'success' : 'warning'}>
               {integrityReport.passed ? 'Integrity Verified' : 'Review Issues Before Export'}
             </Badge>

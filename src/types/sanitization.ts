@@ -52,13 +52,6 @@ export interface SanitizationResult {
   mode: SanitizationMode;
 }
 
-export interface PlannedCapabilityItem {
-  id: string;
-  title: string;
-  description: string;
-  statusLabel: 'Planned';
-}
-
 export interface DashboardNavItem {
   id: string;
   label: string;

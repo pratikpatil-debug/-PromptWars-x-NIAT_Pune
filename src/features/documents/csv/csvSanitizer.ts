@@ -1,3 +1,4 @@
+import { nowMs } from '../../../utils/timing.ts';
 import { detectPii } from '../../detection/engine/detectPii.ts';
 import type { DetectedEntity, DetectionOptions } from '../../detection/types/detection.ts';
 import { sanitizeText } from '../../sanitization/engine/sanitizationEngine.ts';
@@ -15,13 +16,6 @@ import type {
   CsvScanResult,
   DocumentSanitizedCsvResult,
 } from '../types/document.ts';
-
-function nowMs(): number {
-  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
-    return performance.now();
-  }
-  return Date.now();
-}
 
 function getIdentityKey(entity: DetectedEntity): string {
   const canonical =

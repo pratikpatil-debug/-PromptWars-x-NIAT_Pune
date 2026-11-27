@@ -23,6 +23,7 @@ import type {
 } from '../../features/audit/types/audit.ts';
 import { triggerBrowserFileDownload } from '../../features/documents/export/documentExporter.ts';
 import { useDashboardUI } from '../../features/dashboard/useDashboardUI.ts';
+import { parseUnionOption } from '../../lib/sanitizationLabels.ts';
 import { cn } from '../../utils/cn.ts';
 import { Badge, type BadgeTone } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -238,7 +239,15 @@ export function ConsolidatedAuditPanel() {
               <select
                 id="audit-source-filter"
                 value={sourceFilter}
-                onChange={(e) => setSourceFilter(e.target.value as 'all' | AuditSourceType)}
+                onChange={(e) =>
+                  setSourceFilter(
+                    parseUnionOption(
+                      e.target.value,
+                      ['all', 'raw_text', 'txt', 'csv'] as const,
+                      'all',
+                    ),
+                  )
+                }
                 className="min-h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 font-mono text-xs text-[var(--text-primary)]"
               >
                 <option value="all">All Sources (Text + TXT + CSV)</option>

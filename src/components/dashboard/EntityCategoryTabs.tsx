@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { Search } from 'lucide-react';
+import { parseUnionOption } from '../../lib/sanitizationLabels.ts';
 import type {
   DetectionEntityType,
   DetectionValidationStatus,
@@ -115,7 +116,17 @@ export function EntityCategoryTabs({
               value={validationFilter}
               onChange={(event) =>
                 onValidationFilterChange(
-                  event.target.value as 'all' | DetectionValidationStatus,
+                  parseUnionOption(
+                    event.target.value,
+                    [
+                      'all',
+                      'CHECKSUM_VALID',
+                      'FORMAT_MATCH',
+                      'CONTEXTUAL_CANDIDATE',
+                      'HEURISTIC_CANDIDATE',
+                    ] as const,
+                    'all',
+                  ),
                 )
               }
               className="min-h-9 rounded-[var(--radius-sm)] border border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-[var(--text-label-size)] text-[var(--text-primary)]"
@@ -137,7 +148,7 @@ export function EntityCategoryTabs({
               value={sourceFilter}
               onChange={(event) =>
                 onSourceFilterChange(
-                  event.target.value as 'all' | 'mandatory' | 'advanced',
+                  parseUnionOption(event.target.value, ['all', 'mandatory', 'advanced'] as const, 'all'),
                 )
               }
               className="min-h-9 rounded-[var(--radius-sm)] border border-[var(--border-primary)] bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-[var(--text-label-size)] text-[var(--text-primary)]"

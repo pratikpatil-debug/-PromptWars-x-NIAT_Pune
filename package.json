@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "test": "node --test tests/detection/detection.test.ts tests/sanitization/sanitization.test.ts tests/documents/documents.test.ts tests/comparison/comparison.test.ts tests/audit/audit.test.ts tests/security/stage9_hardening.test.ts"
+    "test": "node --test tests/detection/detection.test.ts tests/sanitization/sanitization.test.ts tests/documents/documents.test.ts tests/comparison/comparison.test.ts tests/audit/audit.test.ts tests/security/stage9_hardening.test.ts tests/dashboard/live_session_and_ui_helpers.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.81.0",

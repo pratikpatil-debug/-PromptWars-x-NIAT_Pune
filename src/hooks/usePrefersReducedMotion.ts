@@ -1,20 +1,18 @@
 import { useContext, useEffect, useState } from 'react';
 import {
   MotionContext,
+  REDUCED_MOTION_QUERY,
+  resolveMotionPreference,
   type MotionContextValue,
   type MotionPreference,
 } from '../features/motion/motionContextValue.ts';
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 function evaluateFallbackReducedMotion(): { osReduced: boolean; effectiveReduced: boolean; pref: MotionPreference } {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return { osReduced: false, effectiveReduced: false, pref: 'system' };
   }
   const osReduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
-  const datasetMotion = document.documentElement.dataset.motion as MotionPreference | undefined;
-  const pref: MotionPreference =
-    datasetMotion === 'full' || datasetMotion === 'reduced' ? datasetMotion : 'system';
+  const pref = resolveMotionPreference(document.documentElement.dataset.motion);
   const effectiveReduced =
     pref === 'reduced' ||
     document.documentElement.dataset.reducedMotion === 'true' ||

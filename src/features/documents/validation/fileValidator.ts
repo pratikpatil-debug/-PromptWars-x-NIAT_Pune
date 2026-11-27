@@ -45,7 +45,7 @@ export function formatByteSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function extractFileExtension(fileName: string): string {
+function extractFileExtension(fileName: string): string {
   const cleanName = fileName.trim();
   const lastDot = cleanName.lastIndexOf('.');
   if (lastDot <= 0 || lastDot === cleanName.length - 1) {

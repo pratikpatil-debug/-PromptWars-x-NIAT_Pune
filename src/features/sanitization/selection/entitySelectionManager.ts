@@ -10,6 +10,12 @@ export interface SelectionBuckets {
   requiresReviewEntityIds: string[];
 }
 
+export const EMPTY_SELECTION_BUCKETS: SelectionBuckets = {
+  selectedEntityIds: [],
+  excludedEntityIds: [],
+  requiresReviewEntityIds: [],
+};
+
 export function entityRequiresReviewByDefault(entity: DetectedEntity): boolean {
   return (
     entity.validationStatus === 'HEURISTIC_CANDIDATE' ||

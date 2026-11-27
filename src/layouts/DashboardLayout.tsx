@@ -13,12 +13,14 @@ interface RouteMeta {
   breadcrumb: string;
 }
 
+const DEFAULT_ROUTE_META: RouteMeta = {
+  title: 'Hybrid Overview',
+  description: 'Monitor workspace status and launch quick sanitization workflows',
+  breadcrumb: 'Overview',
+};
+
 const ROUTE_META: Record<string, RouteMeta> = {
-  [ROUTES.dashboard]: {
-    title: 'Hybrid Overview',
-    description: 'Monitor workspace status and launch quick sanitization workflows',
-    breadcrumb: 'Overview',
-  },
+  [ROUTES.dashboard]: DEFAULT_ROUTE_META,
   [ROUTES.sanitize]: {
     title: 'Sanitization Workspace',
     description: 'Review, classify and sanitize sensitive information locally',
@@ -41,7 +43,7 @@ function DashboardShell() {
   const { sidebarExpanded, toggleSidebar } = useDashboardUI();
   const location = useLocation();
 
-  const meta = ROUTE_META[location.pathname] ?? ROUTE_META[ROUTES.dashboard]!;
+  const meta = ROUTE_META[location.pathname] ?? DEFAULT_ROUTE_META;
 
   useEffect(() => {
     if (!mobileNavOpen) {

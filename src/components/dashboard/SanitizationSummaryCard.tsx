@@ -1,4 +1,5 @@
 import { CheckCircle2, Info } from 'lucide-react';
+import { SANITIZATION_MODE_LABELS } from '../../lib/sanitizationLabels.ts';
 import type { SanitizationSummary } from '../../features/sanitization/types/redaction.ts';
 import { AnimatedNumber } from '../motion/MotionPrimitives.tsx';
 import { Badge } from '../ui/Badge.tsx';
@@ -7,12 +8,6 @@ import { Card } from '../ui/Card.tsx';
 export interface SanitizationSummaryCardProps {
   summary: SanitizationSummary;
 }
-
-const MODE_LABEL: Record<SanitizationSummary['mode'], string> = {
-  full_mask: 'Full Mask',
-  partial_mask: 'Partial Mask',
-  pseudonymize: 'Consistent Pseudonymization',
-};
 
 export function SanitizationSummaryCard({ summary }: SanitizationSummaryCardProps) {
   const isNoChanges = summary.status === 'NO_CHANGES';
@@ -40,7 +35,7 @@ export function SanitizationSummaryCard({ summary }: SanitizationSummaryCardProp
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={isNoChanges ? 'neutral' : 'success'}>
-            {isNoChanges ? 'Unchanged Output' : MODE_LABEL[summary.mode]}
+            {isNoChanges ? 'Unchanged Output' : SANITIZATION_MODE_LABELS[summary.mode]}
           </Badge>
           <span className="font-mono text-xs text-[var(--text-secondary)]">
             {summary.durationMs} ms

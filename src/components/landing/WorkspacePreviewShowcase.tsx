@@ -15,27 +15,29 @@ interface DeterministicPreset {
   entityCounts: ReadonlyArray<{ category: string; count: number }>;
 }
 
-const PRESETS: ReadonlyArray<DeterministicPreset> = [
-  {
-    id: 'support',
-    label: 'Support Escalation',
-    formatLabel: 'Raw Text',
-    original:
-      'Requester: demo@example.test\nCallback: +91 00000 00000\nTax Ref: ABCDE0000F\nNote: Follow up with demo@example.test today.',
-    outputs: {
-      full_mask:
-        'Requester: [REDACTED]\nCallback: [REDACTED]\nTax Ref: [REDACTED]\nNote: Follow up with [REDACTED] today.',
-      partial_mask:
-        'Requester: d***@example.test\nCallback: +91 ***** 00000\nTax Ref: AB*****00F\nNote: Follow up with d***@example.test today.',
-      pseudonymize:
-        'Requester: EMAIL_01\nCallback: PHONE_01\nTax Ref: PAN_01\nNote: Follow up with EMAIL_01 today.',
-    },
-    entityCounts: [
-      { category: 'Email', count: 2 },
-      { category: 'Phone', count: 1 },
-      { category: 'PAN', count: 1 },
-    ],
+const DEFAULT_PREVIEW_PRESET: DeterministicPreset = {
+  id: 'support',
+  label: 'Support Escalation',
+  formatLabel: 'Raw Text',
+  original:
+    'Requester: demo@example.test\nCallback: +91 00000 00000\nTax Ref: ABCDE0000F\nNote: Follow up with demo@example.test today.',
+  outputs: {
+    full_mask:
+      'Requester: [REDACTED]\nCallback: [REDACTED]\nTax Ref: [REDACTED]\nNote: Follow up with [REDACTED] today.',
+    partial_mask:
+      'Requester: d***@example.test\nCallback: +91 ***** 00000\nTax Ref: AB*****00F\nNote: Follow up with d***@example.test today.',
+    pseudonymize:
+      'Requester: EMAIL_01\nCallback: PHONE_01\nTax Ref: PAN_01\nNote: Follow up with EMAIL_01 today.',
   },
+  entityCounts: [
+    { category: 'Email', count: 2 },
+    { category: 'Phone', count: 1 },
+    { category: 'PAN', count: 1 },
+  ],
+};
+
+const PRESETS: ReadonlyArray<DeterministicPreset> = [
+  DEFAULT_PREVIEW_PRESET,
   {
     id: 'csv',
     label: 'Onboarding Export',
@@ -92,7 +94,7 @@ export function WorkspacePreviewShowcase() {
   const [presetId, setPresetId] = useState<PresetId>('support');
   const [modeId, setModeId] = useState<PreviewModeId>('full_mask');
 
-  const activePreset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0]!;
+  const activePreset = PRESETS.find((p) => p.id === presetId) ?? DEFAULT_PREVIEW_PRESET;
   const sanitizedOutput = activePreset.outputs[modeId];
 
   return (

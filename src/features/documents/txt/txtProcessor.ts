@@ -1,3 +1,4 @@
+import { nowMs } from '../../../utils/timing.ts';
 import { detectPii, detectPiiAsync, DEFAULT_MAX_SCAN_LENGTH } from '../../detection/engine/detectPii.ts';
 import { groupDetectedEntities } from '../../detection/grouping/duplicateGrouper.ts';
 import type { ResolvedCandidate } from '../../detection/overlap/overlapResolver.ts';
@@ -64,13 +65,6 @@ export function analyzeTxtDocument(decodedText: string): TxtDocumentData {
     lineCount,
     lineEndingStyle: detectLineEndingStyle(decodedText),
   };
-}
-
-function nowMs(): number {
-  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
-    return performance.now();
-  }
-  return Date.now();
 }
 
 function splitTextAtLineBoundaries(source: string, maxChunkSize: number): Array<{ text: string; offset: number }> {

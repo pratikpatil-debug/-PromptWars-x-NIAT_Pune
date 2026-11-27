@@ -14,16 +14,18 @@ interface ModeExample {
   badge: string;
 }
 
+const FULL_MASK_FALLBACK: ModeExample = {
+  id: 'full_mask',
+  label: 'Full Mask',
+  summary:
+    'Removes detected values completely with an explicit [REDACTED] placeholder when zero original characters should remain.',
+  original: 'demo@example.test',
+  sanitized: '[REDACTED]',
+  badge: 'Maximum Obscuration',
+};
+
 const MODE_EXAMPLES: ReadonlyArray<ModeExample> = [
-  {
-    id: 'full_mask',
-    label: 'Full Mask',
-    summary:
-      'Removes detected values completely with an explicit [REDACTED] placeholder when zero original characters should remain.',
-    original: 'demo@example.test',
-    sanitized: '[REDACTED]',
-    badge: 'Maximum Obscuration',
-  },
+  FULL_MASK_FALLBACK,
   {
     id: 'partial_mask',
     label: 'Partial Mask',
@@ -47,7 +49,7 @@ const MODE_EXAMPLES: ReadonlyArray<ModeExample> = [
 export function RedactionModeSelector() {
   const [selectedMode, setSelectedMode] = useState<ShowcaseModeId>('full_mask');
   const activeExample =
-    MODE_EXAMPLES.find((mode) => mode.id === selectedMode) ?? MODE_EXAMPLES[0]!;
+    MODE_EXAMPLES.find((mode) => mode.id === selectedMode) ?? FULL_MASK_FALLBACK;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {

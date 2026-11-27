@@ -13,7 +13,7 @@ import type {
 } from '../types/comparison.ts';
 
 export const MAX_DETAILED_TEXT_DIFF_CHARS = 180_000;
-export const MAX_LINE_DIFF_ROWS = 4_500;
+const MAX_LINE_DIFF_ROWS = 4_500;
 const MAX_LCS_TOKENS = 280;
 
 /**
@@ -69,8 +69,11 @@ export function diffTokenSequence(
   const dp: Uint16Array[] = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
 
   for (let i = n - 1; i >= 0; i -= 1) {
-    const row = dp[i]!;
-    const nextRow = dp[i + 1]!;
+    const row = dp[i];
+    const nextRow = dp[i + 1];
+    if (!row || !nextRow) {
+      continue;
+    }
     const tokI = origTokens[i];
     for (let j = m - 1; j >= 0; j -= 1) {
       if (tokI === sanTokens[j]) {
@@ -186,7 +189,7 @@ function getLineNumberAt(lineStarts: ReadonlyArray<number>, index: number): numb
   let high = lineStarts.length - 1;
   while (low <= high) {
     const mid = (low + high) >>> 1;
-    const start = lineStarts[mid]!;
+    const start = lineStarts[mid] ?? 0;
     if (start <= index) {
       low = mid + 1;
     } else {
@@ -358,7 +361,10 @@ export function buildTextComparison(params: {
     let localOut = outCursor;
 
     while (skippedCursor < skippedEntities.length) {
-      const skipped = skippedEntities[skippedCursor]!;
+      const skipped = skippedEntities[skippedCursor];
+      if (!skipped) {
+        break;
+      }
       if (skipped.startIndex >= gapEndOrig) {
         break;
       }

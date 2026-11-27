@@ -176,12 +176,38 @@ export const DEFAULT_PARTIAL_POLICIES: PartialMaskPolicyMap = {
   },
 };
 
-export function cloneDefaultPartialPolicies(): PartialMaskPolicyMap {
-  const clone = {} as PartialMaskPolicyMap;
-  for (const [key, policy] of Object.entries(DEFAULT_PARTIAL_POLICIES)) {
-    clone[key as DetectionEntityType | 'manual'] = { ...policy };
+const PARTIAL_POLICY_KEYS: ReadonlyArray<DetectionEntityType | 'manual'> = [
+  'email',
+  'phone',
+  'ip',
+  'pan',
+  'aadhaar',
+  'credit_card',
+  'upi_id',
+  'ifsc',
+  'bank_account',
+  'passport',
+  'driving_licence',
+  'vehicle_registration',
+  'pin_code',
+  'date_of_birth',
+  'address',
+  'person_name',
+  'manual',
+];
+
+export function clonePartialPolicies(
+  source: PartialMaskPolicyMap = DEFAULT_PARTIAL_POLICIES,
+): PartialMaskPolicyMap {
+  const clone: PartialMaskPolicyMap = { ...source };
+  for (const key of PARTIAL_POLICY_KEYS) {
+    clone[key] = { ...source[key] };
   }
   return clone;
+}
+
+export function cloneDefaultPartialPolicies(): PartialMaskPolicyMap {
+  return clonePartialPolicies(DEFAULT_PARTIAL_POLICIES);
 }
 
 export interface PolicyValidationResult {

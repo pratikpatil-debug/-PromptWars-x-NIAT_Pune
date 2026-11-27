@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   LayoutDashboard,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BRAND, DASHBOARD_NAV_ITEMS, ROUTES } from '../../lib/constants';
 import { cn } from '../../utils/cn';
+import { trapKeyboardFocusInContainer } from '../../utils/focusTrap';
 import { BrandLogo } from '../common/BrandLogo';
 import { Button } from '../ui/Button';
 import { SidebarNavigationItem } from './SidebarNavigationItem';
@@ -37,6 +38,28 @@ export function DashboardSidebar({
   mobileOpen,
   onCloseMobile,
 }: DashboardSidebarProps) {
+  const mobileDialogRef = useRef<HTMLElement | null>(null);
+  const mobileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      return;
+    }
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    mobileCloseBtnRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      trapKeyboardFocusInContainer(mobileDialogRef.current, event);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [mobileOpen]);
+
   const renderSidebarContent = (isExpanded: boolean, isMobileDrawer: boolean) => (
     <div className="flex h-full flex-col justify-between bg-[var(--bg-surface-subtle)] px-3 py-4">
       <div className="space-y-5">
@@ -63,6 +86,7 @@ export function DashboardSidebar({
 
           {isMobileDrawer ? (
             <Button
+              ref={mobileCloseBtnRef}
               variant="ghost"
               size="sm"
               aria-label="Close workspace navigation"
@@ -198,13 +222,18 @@ export function DashboardSidebar({
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-[var(--bg-overlay)]"
+          <button
+            type="button"
+            tabIndex={-1}
             aria-hidden="true"
+            className="fixed inset-0 bg-[var(--bg-overlay)]"
             onClick={onCloseMobile}
           />
           <aside
+            ref={mobileDialogRef}
             id="dashboard-mobile-sidebar"
+            role="dialog"
+            aria-modal="true"
             aria-label="Mobile workspace navigation"
             className="nv-drawer-enter relative z-10 h-full w-[min(86vw,var(--sidebar-width))] border-r border-[var(--border-primary)] shadow-2xl"
           >

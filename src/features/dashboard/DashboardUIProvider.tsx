@@ -31,12 +31,14 @@ import {
 } from '../sanitization/history/undoRedoManager.ts';
 import {
   createManualSelectionFromRange,
-  findCustomTermSelections,
 } from '../sanitization/manual-redaction/manualRedactionManager.ts';
-import { DEFAULT_FULL_MASK_TOKEN } from '../sanitization/modes/fullMaskEngine.ts';
-import { cloneDefaultPartialPolicies } from '../sanitization/policies/maskingPolicyRegistry.ts';
+import {
+  DEFAULT_FULL_MASK_TOKEN,
+} from '../sanitization/modes/fullMaskEngine.ts';
+import { clonePartialPolicies } from '../sanitization/policies/maskingPolicyRegistry.ts';
 import {
   approveReviewEntities,
+  EMPTY_SELECTION_BUCKETS,
   excludeAllEntities,
   initializeEntitySelections,
   selectAllEntities,
@@ -55,76 +57,24 @@ import type {
   SanitizationPresetId,
   SanitizationResult,
 } from '../sanitization/types/redaction.ts';
-import {
-  clearAllPersistedAuditMetadata,
-  formatLocalTimeLabel,
-  getLocalDateKey,
-  loadAuditOptInPreference,
-  loadPersistedAuditSnapshot,
-  saveAuditMetadataSnapshot,
-} from '../audit/storage/auditRetentionStore.ts';
-import type {
-  AuditCategoryBreakdown,
-  UnifiedAuditEvent,
-  UnifiedAuditOperation,
-} from '../audit/types/audit.ts';
-import {
-  useMotionState,
-} from '../../hooks/usePrefersReducedMotion.ts';
+import { useMotionState } from '../../hooks/usePrefersReducedMotion.ts';
 import {
   DashboardUIContext,
   type DashboardUIContextValue,
   type SessionScanEvent,
 } from './dashboardContextValue.ts';
+import {
+  buildRawTextConfigLog,
+  buildRawTextOperationRecord,
+  buildStaleScanErrorResult,
+  formatSessionTimestamp,
+  mergeManualSelections,
+  sameCategorySet,
+} from './sanitizationSessionHelpers.ts';
+import { useAuditSessionState } from './useAuditSessionState.ts';
 
 export interface DashboardUIProviderProps {
   children: ReactNode;
-}
-
-const EMPTY_BUCKETS: SelectionBuckets = {
-  selectedEntityIds: [],
-  excludedEntityIds: [],
-  requiresReviewEntityIds: [],
-};
-
-function mergeManualSelections(
-  sourceText: string,
-  manualList: ReadonlyArray<ManualRedactionSelection>,
-  rules: ReadonlyArray<CustomTermRule>,
-): ReadonlyArray<ManualRedactionSelection> {
-  const customTermMatches = findCustomTermSelections(sourceText, rules);
-  const merged = [...manualList];
-
-  for (const termMatch of customTermMatches) {
-    const overlaps = merged.some(
-      (existing) =>
-        termMatch.startIndex < existing.endIndex && existing.startIndex < termMatch.endIndex,
-    );
-    if (!overlaps) {
-      merged.push(termMatch);
-    }
-  }
-
-  return merged;
-}
-
-function sameCategorySet(
-  a: ReadonlyArray<AdvancedEntityType>,
-  b: ReadonlyArray<AdvancedEntityType>,
-): boolean {
-  if (a.length !== b.length) {
-    return false;
-  }
-  const setA = new Set(a);
-  return b.every((item) => setA.has(item));
-}
-
-function clonePolicies(policies: PartialMaskPolicyMap): PartialMaskPolicyMap {
-  const next = {} as PartialMaskPolicyMap;
-  for (const [key, policy] of Object.entries(policies)) {
-    next[key as DetectionEntityType | 'manual'] = { ...policy };
-  }
-  return next;
 }
 
 /**
@@ -134,6 +84,7 @@ function clonePolicies(policies: PartialMaskPolicyMap): PartialMaskPolicyMap {
  */
 export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const toggleSidebar = useCallback(() => setSidebarExpanded((prev) => !prev), []);
   const { motionPreference, setMotionPreference } = useMotionState();
   const reducedMotionOverride = motionPreference === 'reduced';
   const setReducedMotionOverride = useCallback(
@@ -162,15 +113,14 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
   const [totalScansCompleted, setTotalScansCompleted] = useState(0);
   const [recentScanEvents, setRecentScanEvents] = useState<ReadonlyArray<SessionScanEvent>>([]);
 
-  // Stage 6 Sanitization State
   const [sanitizationPreset, setSanitizationPreset] = useState<SanitizationPresetId | null>(
     'maximum_privacy',
   );
   const [fullMaskToken, setFullMaskTokenState] = useState<string>(DEFAULT_FULL_MASK_TOKEN);
-  const [partialPolicies, setPartialPolicies] = useState<PartialMaskPolicyMap>(
-    cloneDefaultPartialPolicies,
+  const [partialPolicies, setPartialPolicies] = useState<PartialMaskPolicyMap>(() =>
+    clonePartialPolicies(),
   );
-  const [selectionBuckets, setSelectionBuckets] = useState<SelectionBuckets>(EMPTY_BUCKETS);
+  const [selectionBuckets, setSelectionBuckets] = useState<SelectionBuckets>(EMPTY_SELECTION_BUCKETS);
   const [manualSelections, setManualSelections] = useState<ReadonlyArray<ManualRedactionSelection>>(
     [],
   );
@@ -179,215 +129,35 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
   const [totalSanitizationsCompleted, setTotalSanitizationsCompleted] = useState(0);
   const [undoRedoStack, setUndoRedoStack] = useState<UndoRedoStack>(createEmptyUndoRedoStack);
 
-  // Stage 7 Document Metadata & Workspace Tab State
   const [workspaceInputTab, setWorkspaceInputTab] = useState<'text' | 'document'>('text');
   const [preferredDocTypeHint, setPreferredDocTypeHint] = useState<'txt' | 'csv' | null>(null);
   const [totalDocumentsSanitized, setTotalDocumentsSanitized] = useState(0);
   const [documentResetNonce, setDocumentResetNonce] = useState(0);
 
-  // Stage 8 Unified Audit State (Default: Ephemeral Memory Only; Optional User Opt-In Retention)
-  const [auditPersistenceOptIn, setAuditPersistenceOptInState] = useState<boolean>(() =>
-    loadAuditOptInPreference(),
-  );
-  const [unifiedOperations, setUnifiedOperations] = useState<ReadonlyArray<UnifiedAuditOperation>>(
-    () => {
-      const loaded = loadPersistedAuditSnapshot();
-      return loaded.value?.operations ?? [];
-    },
-  );
-  const [unifiedAuditEvents, setUnifiedAuditEvents] = useState<ReadonlyArray<UnifiedAuditEvent>>(
-    () => {
-      const loaded = loadPersistedAuditSnapshot();
-      return loaded.value?.events ?? [];
-    },
-  );
-  const [auditRetentionNotice, setAuditRetentionNotice] = useState<string | null>(null);
-  const operationCounterRef = useRef<number>(unifiedOperations.length);
+  const {
+    unifiedOperations,
+    unifiedAuditEvents,
+    auditPersistenceOptIn,
+    auditRetentionNotice,
+    setAuditPersistenceOptIn,
+    recordUnifiedOperation,
+    markOperationExported,
+    markOperationComparisonViewed,
+    recordUnifiedAuditEvent,
+    deleteAuditOperation,
+    clearAllAuditHistory,
+  } = useAuditSessionState();
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const inputRevisionRef = useRef<number>(0);
   const lastLiveAuditSignatureRef = useRef<string>('');
 
-  const syncAuditSnapshot = useCallback(
-    (
-      nextOps: ReadonlyArray<UnifiedAuditOperation>,
-      nextEvents: ReadonlyArray<UnifiedAuditEvent>,
-      optIn: boolean = auditPersistenceOptIn,
-    ) => {
-      const saveRes = saveAuditMetadataSnapshot(nextOps, nextEvents, optIn);
-      if (!saveRes.ok && saveRes.error) {
-        setAuditRetentionNotice(saveRes.error);
-      } else {
-        setAuditRetentionNotice(null);
-      }
-    },
-    [auditPersistenceOptIn],
-  );
-
-  const recordUnifiedAuditEvent = useCallback(
-    (
-      evt: Omit<UnifiedAuditEvent, 'eventId' | 'timestampIso' | 'localDateKey' | 'localTimeLabel'>,
-    ) => {
-      const now = new Date();
-      const nextEvent: UnifiedAuditEvent = {
-        ...evt,
-        eventId: `EVT-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestampIso: now.toISOString(),
-        localDateKey: getLocalDateKey(now),
-        localTimeLabel: formatLocalTimeLabel(now),
-      };
-      setUnifiedAuditEvents((prev) => {
-        const updated = [nextEvent, ...prev.slice(0, 399)];
-        syncAuditSnapshot(unifiedOperations, updated);
-        return updated;
-      });
-    },
-    [syncAuditSnapshot, unifiedOperations],
-  );
-
-  const recordUnifiedOperation = useCallback(
-    (
-      op: Omit<UnifiedAuditOperation, 'operationId' | 'timestampIso' | 'localDateKey' | 'localTimeLabel'>,
-    ): string => {
-      const now = new Date();
-      operationCounterRef.current += 1;
-      const dateStamp = getLocalDateKey(now).replace(/-/g, '');
-      const opId = `OP-${dateStamp}-${String(operationCounterRef.current).padStart(3, '0')}`;
-      const record: UnifiedAuditOperation = {
-        ...op,
-        operationId: opId,
-        timestampIso: now.toISOString(),
-        localDateKey: getLocalDateKey(now),
-        localTimeLabel: formatLocalTimeLabel(now),
-      };
-
-      const evtKind =
-        op.status === 'FAILED'
-          ? 'operation_failed'
-          : op.status === 'CANCELLED'
-            ? 'operation_cancelled'
-            : op.sourceType === 'raw_text'
-              ? 'raw_text_completed'
-              : op.sourceType === 'txt'
-                ? 'txt_completed'
-                : 'csv_completed';
-
-      const newEvt: UnifiedAuditEvent = {
-        eventId: `EVT-${now.getTime()}-${operationCounterRef.current}`,
-        timestampIso: record.timestampIso,
-        localDateKey: record.localDateKey,
-        localTimeLabel: record.localTimeLabel,
-        kind: evtKind,
-        title: `${record.documentFormat} Operation ${record.status}`,
-        description: `${record.totalOccurrencesSanitized} sanitized across ${record.uniqueEntitiesDetected} unique entity/ies (${record.totalOccurrencesDetected} detected).`,
-        sourceType: record.sourceType,
-        modeUsed: record.configLog.sanitizationMode,
-        status:
-          record.status === 'COMPLETED'
-            ? 'success'
-            : record.status === 'PARTIAL' || record.status === 'CANCELLED'
-              ? 'warning'
-              : 'danger',
-        operationId: opId,
-      };
-
-      const nextOps = [record, ...unifiedOperations.slice(0, 199)];
-      const nextEvts = [newEvt, ...unifiedAuditEvents.slice(0, 399)];
-      setUnifiedOperations(nextOps);
-      setUnifiedAuditEvents(nextEvts);
-      syncAuditSnapshot(nextOps, nextEvts);
-
-      return opId;
-    },
-    [syncAuditSnapshot, unifiedAuditEvents, unifiedOperations],
-  );
-
-  const markOperationExported = useCallback(
-    (operationId: string, format: 'TXT' | 'CSV') => {
-      const now = new Date();
-      const nextOps = unifiedOperations.map((op) =>
-        op.operationId === operationId
-          ? { ...op, exportInitiated: true, exportFormat: format }
-          : op,
-      );
-      const evt: UnifiedAuditEvent = {
-        eventId: `EVT-EXP-${now.getTime()}`,
-        timestampIso: now.toISOString(),
-        localDateKey: getLocalDateKey(now),
-        localTimeLabel: formatLocalTimeLabel(now),
-        kind: 'export_initiated',
-        title: `Sanitized ${format} Download Initiated`,
-        description: `Verified ${format} document bundle exported locally for operation ${operationId}.`,
-        sourceType: format === 'TXT' ? 'txt' : 'csv',
-        status: 'success',
-        operationId,
-      };
-      const nextEvts = [evt, ...unifiedAuditEvents.slice(0, 399)];
-      setUnifiedOperations(nextOps);
-      setUnifiedAuditEvents(nextEvts);
-      syncAuditSnapshot(nextOps, nextEvts);
-    },
-    [syncAuditSnapshot, unifiedAuditEvents, unifiedOperations],
-  );
-
-  const markOperationComparisonViewed = useCallback(
-    (operationId: string) => {
-      const target = unifiedOperations.find((op) => op.operationId === operationId);
-      if (!target || target.comparisonSummary?.diffGenerated) {
-        return;
-      }
-      const nextOps = unifiedOperations.map((op) =>
-        op.operationId === operationId
-          ? {
-              ...op,
-              comparisonSummary: {
-                changedUnitsCount: op.totalOccurrencesSanitized,
-                unchangedUnitsCount: op.excludedOccurrences,
-                diffGenerated: true,
-              },
-            }
-          : op,
-      );
-      setUnifiedOperations(nextOps);
-      syncAuditSnapshot(nextOps, unifiedAuditEvents);
-    },
-    [syncAuditSnapshot, unifiedAuditEvents, unifiedOperations],
-  );
-
-  const setAuditPersistenceOptIn = useCallback(
-    (enabled: boolean) => {
-      setAuditPersistenceOptInState(enabled);
-      if (!enabled) {
-        clearAllPersistedAuditMetadata();
-        setAuditRetentionNotice('Local metadata retention disabled and stored browser copy purged.');
-      } else {
-        const res = saveAuditMetadataSnapshot(unifiedOperations, unifiedAuditEvents, true);
-        setAuditRetentionNotice(
-          res.ok
-            ? 'Opt-in metadata-only retention enabled in browser localStorage.'
-            : (res.error ?? 'Failed to persist metadata.'),
-        );
-      }
-    },
-    [unifiedAuditEvents, unifiedOperations],
-  );
-
-  const deleteAuditOperation = useCallback(
-    (operationId: string) => {
-      setUnifiedOperations((prevOps) => {
-        const nextOps = prevOps.filter((op) => op.operationId !== operationId);
-        syncAuditSnapshot(nextOps, unifiedAuditEvents);
-        return nextOps;
-      });
-    },
-    [syncAuditSnapshot, unifiedAuditEvents],
-  );
-
-  const clearAllAuditHistory = useCallback(() => {
-    setUnifiedOperations([]);
-    setUnifiedAuditEvents([]);
-    clearAllPersistedAuditMetadata();
-    setAuditRetentionNotice('All audit history metadata cleared from memory and local storage.');
+  const invalidateInFlightScan = useCallback(() => {
+    inputRevisionRef.current += 1;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
   }, []);
 
   const cancelDetectionScan = useCallback(() => {
@@ -410,7 +180,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
       presetId: sanitizationPreset,
       mode: selectedMode,
       fullMaskToken,
-      partialPolicies: clonePolicies(partialPolicies),
+      partialPolicies: clonePartialPolicies(partialPolicies),
       selectedEntityIds: [...selectionBuckets.selectedEntityIds],
       excludedEntityIds: [...selectionBuckets.excludedEntityIds],
       requiresReviewEntityIds: [...selectionBuckets.requiresReviewEntityIds],
@@ -434,37 +204,35 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setUndoRedoStack((prev) => pushUndoSnapshot(prev, snap));
   }, [createSnapshot]);
 
-  const setEditorDraftText = useCallback((nextText: string) => {
-    inputRevisionRef.current += 1;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    setEditorDraftTextState(nextText);
-    setScanError(null);
-    setIsScanning(false);
-    // Input changes invalidate previous sanitized output and manual cursor selections immediately
-    setManualSelections([]);
-    setSanitizationResult(null);
-    setUndoRedoStack(createEmptyUndoRedoStack());
-    if (nextText.trim().length === 0) {
-      setScanResult(null);
-      setScannedSourceText('');
-      setSelectionBuckets(EMPTY_BUCKETS);
-    }
-  }, []);
+  const setEditorDraftText = useCallback(
+    (nextText: string) => {
+      invalidateInFlightScan();
+      setEditorDraftTextState(nextText);
+      setScanError(null);
+      setIsScanning(false);
+      // Input changes invalidate previous sanitized output and manual cursor selections immediately
+      setManualSelections([]);
+      setSanitizationResult(null);
+      setUndoRedoStack(createEmptyUndoRedoStack());
+      if (nextText.trim().length === 0) {
+        setScanResult(null);
+        setScannedSourceText('');
+        setSelectionBuckets(EMPTY_SELECTION_BUCKETS);
+      }
+    },
+    [invalidateInFlightScan],
+  );
 
-  const setDetectionPreset = useCallback((preset: DetectionPreset) => {
-    inputRevisionRef.current += 1;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    setDetectionPresetState(preset);
-    setScanError(null);
-    setIsScanning(false);
-    setSanitizationResult(null);
-  }, []);
+  const setDetectionPreset = useCallback(
+    (preset: DetectionPreset) => {
+      invalidateInFlightScan();
+      setDetectionPresetState(preset);
+      setScanError(null);
+      setIsScanning(false);
+      setSanitizationResult(null);
+    },
+    [invalidateInFlightScan],
+  );
 
   const setSelectedMode = useCallback(
     (mode: SanitizationMode) => {
@@ -489,7 +257,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
       setSanitizationPreset(presetId);
       setSelectedModeState(preset.mode);
       setPartialPolicies((prev) => {
-        const next = clonePolicies(prev);
+        const next = clonePartialPolicies(prev);
         next.email = { ...next.email, hideDomain: preset.hideEmailAndUpiDomains };
         next.upi_id = { ...next.upi_id, hideDomain: preset.hideEmailAndUpiDomains };
         return next;
@@ -525,7 +293,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
 
   const resetPartialPolicies = useCallback(() => {
     recordUndoBeforeChange();
-    setPartialPolicies(cloneDefaultPartialPolicies());
+    setPartialPolicies(clonePartialPolicies());
     setFullMaskTokenState(DEFAULT_FULL_MASK_TOKEN);
     setSanitizationResult(null);
   }, [recordUndoBeforeChange]);
@@ -568,16 +336,11 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
 
         if (targetText.trim().length > 0 && !result.inputExceededLimit) {
           setTotalScansCompleted((prev) => prev + 1);
-          const timestampLabel = new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          });
           setRecentScanEvents((prev) => [
             {
               id: `scan-${Date.now()}-${prev.length + 1}`,
               eventKind: 'detection',
-              timestampLabel,
+              timestampLabel: formatSessionTimestamp(),
               presetLabel:
                 detectionPreset === 'essential_pii' ? 'Essential PII' : 'Advanced India',
               totalOccurrences: result.totalOccurrences,
@@ -608,42 +371,18 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
               if (liveSan.summary.status === 'SANITIZED' && !liveSan.error) {
                 setTotalSanitizationsCompleted((prev) => prev + 1);
               }
-              const catBreak: AuditCategoryBreakdown[] = liveSan.summary.categoriesProcessed.map(
-                (cat) => ({
-                  category: cat.category,
-                  label: cat.label,
-                  detectedOccurrences: cat.occurrences,
-                  uniqueEntities: cat.uniqueCount,
-                  sanitizedOccurrences: cat.occurrences,
+              recordUnifiedOperation(
+                buildRawTextOperationRecord({
+                  detectedScan: result,
+                  result: liveSan,
+                  configLog: buildRawTextConfigLog({
+                    detectionPreset,
+                    enabledAdvancedCategories,
+                    selectedMode,
+                    sanitizationPreset,
+                  }),
                 }),
               );
-              recordUnifiedOperation({
-                sourceType: 'raw_text',
-                documentFormat: 'TEXT',
-                status: liveSan.error ? 'FAILED' : 'COMPLETED',
-                durationMs: liveSan.summary.durationMs,
-                uniqueEntitiesDetected: result.uniqueEntities,
-                totalOccurrencesDetected:
-                  result.totalOccurrences + liveSan.summary.manualRedactionsCount,
-                totalOccurrencesSanitized: liveSan.summary.totalSanitizedOccurrences,
-                excludedOccurrences: liveSan.summary.excludedEntitiesCount,
-                requiresReviewOccurrences: liveSan.summary.requiresReviewCount,
-                rejectedFalsePositives: result.rejectedCandidates.length,
-                manualRedactionsCount: liveSan.summary.manualRedactionsCount,
-                categoryBreakdown: catBreak,
-                integrityStatus: liveSan.error ? 'FAILED' : 'VERIFIED',
-                exportInitiated: false,
-                configLog: {
-                  detectionPreset,
-                  enabledAdvancedCategoriesCount:
-                    detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-                  enabledCategories:
-                    detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-                  sanitizationMode: selectedMode,
-                  sanitizationPresetUsed: sanitizationPreset,
-                },
-                notes: liveSan.warnings,
-              });
             }
           }
         }
@@ -713,27 +452,25 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     isComposing,
   ]);
 
-  const toggleAdvancedCategory = useCallback((category: AdvancedEntityType) => {
-    inputRevisionRef.current += 1;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    setEnabledAdvancedCategories((prev) =>
-      prev.includes(category) ? prev.filter((item) => item !== category) : [...prev, category],
-    );
-    setSanitizationResult(null);
-  }, []);
+  const toggleAdvancedCategory = useCallback(
+    (category: AdvancedEntityType) => {
+      invalidateInFlightScan();
+      setEnabledAdvancedCategories((prev) =>
+        prev.includes(category) ? prev.filter((item) => item !== category) : [...prev, category],
+      );
+      setSanitizationResult(null);
+    },
+    [invalidateInFlightScan],
+  );
 
-  const setAllAdvancedCategories = useCallback((enabled: boolean) => {
-    inputRevisionRef.current += 1;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    setEnabledAdvancedCategories(enabled ? [...ALL_ADVANCED_TYPES] : []);
-    setSanitizationResult(null);
-  }, []);
+  const setAllAdvancedCategories = useCallback(
+    (enabled: boolean) => {
+      invalidateInFlightScan();
+      setEnabledAdvancedCategories(enabled ? [...ALL_ADVANCED_TYPES] : []);
+      setSanitizationResult(null);
+    },
+    [invalidateInFlightScan],
+  );
 
   const clearDetectionResults = useCallback(() => {
     inputRevisionRef.current += 1;
@@ -741,7 +478,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setScanError(null);
     setScanResult(null);
     setScannedSourceText('');
-    setSelectionBuckets(EMPTY_BUCKETS);
+    setSelectionBuckets(EMPTY_SELECTION_BUCKETS);
     setSanitizationResult(null);
   }, [cancelDetectionScan]);
 
@@ -752,7 +489,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setEditorDraftTextState('');
     setScanResult(null);
     setScannedSourceText('');
-    setSelectionBuckets(EMPTY_BUCKETS);
+    setSelectionBuckets(EMPTY_SELECTION_BUCKETS);
     setManualSelections([]);
     setSanitizationResult(null);
     setUndoRedoStack(createEmptyUndoRedoStack());
@@ -843,11 +580,12 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
         endIndex,
         manualSelections.length,
       );
-      if (!created.selection) {
+      const selection = created.selection;
+      if (!selection) {
         return created.error ?? 'Could not add manual selection.';
       }
       recordUndoBeforeChange();
-      setManualSelections((prev) => [...prev, created.selection!]);
+      setManualSelections((prev) => [...prev, selection]);
       setSanitizationResult(null);
       return null;
     },
@@ -915,28 +653,13 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
 
       setSanitizationResult(result);
 
-      const categoryBreakdown: AuditCategoryBreakdown[] = result.summary.categoriesProcessed.map(
-        (cat) => ({
-          category: cat.category,
-          label: cat.label,
-          detectedOccurrences: cat.occurrences,
-          uniqueEntities: cat.uniqueCount,
-          sanitizedOccurrences: cat.occurrences,
-        }),
-      );
-
       if (result.summary.status === 'SANITIZED' && !result.error) {
         setTotalSanitizationsCompleted((prev) => prev + 1);
-        const timestampLabel = new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        });
         setRecentScanEvents((prev) => [
           {
             id: `san-${Date.now()}-${prev.length + 1}`,
             eventKind: 'sanitization',
-            timestampLabel,
+            timestampLabel: formatSessionTimestamp(),
             presetLabel:
               selectedMode === 'full_mask'
                 ? 'Full Mask'
@@ -952,89 +675,25 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
           },
           ...prev.slice(0, 24),
         ]);
+      }
 
-        recordUnifiedOperation({
-          sourceType: 'raw_text',
-          documentFormat: 'TEXT',
-          status: 'COMPLETED',
-          durationMs: result.summary.durationMs,
-          uniqueEntitiesDetected:
-            detectedScan?.uniqueEntities ?? result.summary.uniqueEntitiesSanitized,
-          totalOccurrencesDetected:
-            (detectedScan?.totalOccurrences ?? 0) + result.summary.manualRedactionsCount,
-          totalOccurrencesSanitized: result.summary.totalSanitizedOccurrences,
-          excludedOccurrences: result.summary.excludedEntitiesCount,
-          requiresReviewOccurrences: result.summary.requiresReviewCount,
-          rejectedFalsePositives: detectedScan?.rejectedCandidates.length ?? 0,
-          manualRedactionsCount: result.summary.manualRedactionsCount,
-          categoryBreakdown,
-          integrityStatus: 'VERIFIED',
-          exportInitiated: false,
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-          },
-          notes: result.warnings,
-        });
-      } else if (result.summary.status === 'NO_CHANGES' && !result.error) {
-        recordUnifiedOperation({
-          sourceType: 'raw_text',
-          documentFormat: 'TEXT',
-          status: 'COMPLETED',
-          durationMs: result.summary.durationMs,
-          uniqueEntitiesDetected: detectedScan?.uniqueEntities ?? 0,
-          totalOccurrencesDetected: detectedScan?.totalOccurrences ?? 0,
-          totalOccurrencesSanitized: 0,
-          excludedOccurrences: result.summary.excludedEntitiesCount,
-          requiresReviewOccurrences: result.summary.requiresReviewCount,
-          rejectedFalsePositives: detectedScan?.rejectedCandidates.length ?? 0,
-          manualRedactionsCount: 0,
-          categoryBreakdown: [],
-          integrityStatus: 'VERIFIED',
-          exportInitiated: false,
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-          },
-          notes: result.warnings,
-        });
-      } else if (result.error) {
-        recordUnifiedOperation({
-          sourceType: 'raw_text',
-          documentFormat: 'TEXT',
-          status: 'FAILED',
-          durationMs: result.summary.durationMs,
-          uniqueEntitiesDetected: detectedScan?.uniqueEntities ?? 0,
-          totalOccurrencesDetected: detectedScan?.totalOccurrences ?? 0,
-          totalOccurrencesSanitized: 0,
-          excludedOccurrences: result.summary.excludedEntitiesCount,
-          requiresReviewOccurrences: result.summary.requiresReviewCount,
-          rejectedFalsePositives: detectedScan?.rejectedCandidates.length ?? 0,
-          manualRedactionsCount: 0,
-          categoryBreakdown: [],
-          integrityStatus: 'FAILED',
-          exportInitiated: false,
-          configLog: {
-            detectionPreset,
-            enabledAdvancedCategoriesCount:
-              detectionPreset === 'advanced_india' ? enabledAdvancedCategories.length : 0,
-            enabledCategories:
-              detectionPreset === 'advanced_india' ? [...enabledAdvancedCategories] : [],
-            sanitizationMode: selectedMode,
-            sanitizationPresetUsed: sanitizationPreset,
-          },
-          notes: [result.error],
-        });
+      if (
+        (result.summary.status === 'SANITIZED' ||
+          result.summary.status === 'NO_CHANGES' ||
+          Boolean(result.error))
+      ) {
+        recordUnifiedOperation(
+          buildRawTextOperationRecord({
+            detectedScan,
+            result,
+            configLog: buildRawTextConfigLog({
+              detectionPreset,
+              enabledAdvancedCategories,
+              selectedMode,
+              sanitizationPreset,
+            }),
+          }),
+        );
       }
 
       return result;
@@ -1052,24 +711,13 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
 
   const runSanitization = useCallback(() => {
     if (isResultsStale) {
-      setSanitizationResult({
-        sanitizedText: '',
-        operations: [],
-        warnings: ['Detection results are stale. Click Scan Text before sanitizing.'],
-        summary: {
-          totalSelectedMatches: 0,
-          totalSanitizedOccurrences: 0,
-          uniqueEntitiesSanitized: 0,
-          excludedEntitiesCount: selectionBuckets.excludedEntityIds.length,
-          manualRedactionsCount: 0,
+      setSanitizationResult(
+        buildStaleScanErrorResult({
+          selectedMode,
+          excludedCount: selectionBuckets.excludedEntityIds.length,
           requiresReviewCount: selectionBuckets.requiresReviewEntityIds.length,
-          categoriesProcessed: [],
-          mode: selectedMode,
-          durationMs: 0,
-          status: 'FAILED',
-        },
-        error: 'Detection results are stale. Re-run Scan Text before sanitizing.',
-      });
+        }),
+      );
       return;
     }
 
@@ -1096,7 +744,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
         executeSanitizeWithState({
           targetText,
           detectedScan: null,
-          buckets: EMPTY_BUCKETS,
+          buckets: EMPTY_SELECTION_BUCKETS,
           manualList: [],
         });
         return;
@@ -1129,7 +777,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setSanitizationPreset(restored.presetId);
     setSelectedModeState(restored.mode);
     setFullMaskTokenState(restored.fullMaskToken);
-    setPartialPolicies(clonePolicies(restored.partialPolicies));
+    setPartialPolicies(clonePartialPolicies(restored.partialPolicies));
     setSelectionBuckets({
       selectedEntityIds: [...restored.selectedEntityIds],
       excludedEntityIds: [...restored.excludedEntityIds],
@@ -1165,7 +813,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setSelectedModeState('full_mask');
     setSanitizationPreset('maximum_privacy');
     setFullMaskTokenState(DEFAULT_FULL_MASK_TOKEN);
-    setPartialPolicies(cloneDefaultPartialPolicies());
+    setPartialPolicies(clonePartialPolicies());
     setManualSelections([]);
     setCustomTerms([]);
     setSanitizationResult(null);
@@ -1175,14 +823,14 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
   }, [isResultsStale, recordUndoBeforeChange, scanResult]);
 
   const clearEntireSession = useCallback(() => {
-    inputRevisionRef.current += 1;
+    invalidateInFlightScan();
     lastLiveAuditSignatureRef.current = '';
-    cancelDetectionScan();
+    setIsScanning(false);
     setScanError(null);
     setEditorDraftTextState('');
     setScanResult(null);
     setScannedSourceText('');
-    setSelectionBuckets(EMPTY_BUCKETS);
+    setSelectionBuckets(EMPTY_SELECTION_BUCKETS);
     setManualSelections([]);
     setCustomTerms([]);
     setSanitizationResult(null);
@@ -1192,7 +840,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     setSelectedModeState('full_mask');
     setSanitizationPreset('maximum_privacy');
     setFullMaskTokenState(DEFAULT_FULL_MASK_TOKEN);
-    setPartialPolicies(cloneDefaultPartialPolicies());
+    setPartialPolicies(clonePartialPolicies());
     setUndoRedoStack(createEmptyUndoRedoStack());
     setTotalDocumentsSanitized(0);
     setPreferredDocTypeHint(null);
@@ -1204,23 +852,18 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
       sourceType: 'system',
       status: 'neutral',
     });
-  }, [cancelDetectionScan, recordUnifiedAuditEvent]);
+  }, [invalidateInFlightScan, recordUnifiedAuditEvent]);
 
   const recordDocumentSessionEvent = useCallback(
     (
       event: Omit<SessionScanEvent, 'id' | 'timestampLabel'>,
       incrementSanitizedCount: boolean = false,
     ) => {
-      const timestampLabel = new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      });
       setRecentScanEvents((prev) => [
         {
           ...event,
           id: `doc-${Date.now()}-${prev.length + 1}`,
-          timestampLabel,
+          timestampLabel: formatSessionTimestamp(),
         },
         ...prev.slice(0, 24),
       ]);
@@ -1331,7 +974,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
     () => ({
       sidebarExpanded,
       setSidebarExpanded,
-      toggleSidebar: () => setSidebarExpanded((prev) => !prev),
+      toggleSidebar,
       motionPreference,
       setMotionPreference,
       reducedMotionOverride,
@@ -1490,6 +1133,7 @@ export function DashboardUIProvider({ children }: DashboardUIProviderProps) {
       sidebarExpanded,
       toggleAdvancedCategory,
       toggleEntitySelectionById,
+      toggleSidebar,
       totalDocumentsSanitized,
       totalSanitizationsCompleted,
       totalScansCompleted,

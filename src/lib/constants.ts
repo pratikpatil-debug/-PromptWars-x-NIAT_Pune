@@ -1,7 +1,6 @@
 import type {
   DashboardNavItem,
   PiiCategory,
-  PlannedCapabilityItem,
   SanitizationMode,
 } from '../types/sanitization';
 
@@ -86,45 +85,6 @@ export const WORKFLOW_STEPS: ReadonlyArray<{
     title: 'REVIEW AND EXPORT.',
     description:
       'Review the sanitized result alongside original content before downloading your output.',
-  },
-];
-
-export const PLANNED_PII_CATEGORIES: ReadonlyArray<PlannedCapabilityItem> = [
-  {
-    id: 'email',
-    title: 'Email Addresses',
-    description: 'Standard email formats across multi-entity text blocks.',
-    statusLabel: 'Planned',
-  },
-  {
-    id: 'phone',
-    title: 'Phone Numbers',
-    description: 'Indian mobile numbers with optional country codes and separators.',
-    statusLabel: 'Planned',
-  },
-  {
-    id: 'ipv4',
-    title: 'IP Addresses',
-    description: 'IPv4 octet validation with boundary checks.',
-    statusLabel: 'Planned',
-  },
-  {
-    id: 'pan',
-    title: 'Indian PAN',
-    description: '10-character alphanumeric PAN structure validation.',
-    statusLabel: 'Planned',
-  },
-  {
-    id: 'aadhaar',
-    title: 'Aadhaar-Format Numbers',
-    description: '12-digit identifier patterns with optional spacing or hyphens.',
-    statusLabel: 'Planned',
-  },
-  {
-    id: 'credit_card',
-    title: 'Credit Card Numbers',
-    description: 'Candidate digit extraction paired with Luhn checksum validation.',
-    statusLabel: 'Planned',
   },
 ];
 
