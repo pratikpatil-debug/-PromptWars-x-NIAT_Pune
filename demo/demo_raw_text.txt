@@ -1,0 +1,12 @@
+NULVYRA Synthetic Demo — Support Escalation Note (ALL DATA IS FICTIONAL)
+Reporter: Aarav Patel
+Primary Contact: aarav.patel@example.test
+Follow-up CC: AARAV.PATEL@example.test
+Mobile: +91 98765 43210
+Source IPv4: 192.0.2.14 (Rejected invalid IPv4 noise: 999.10.1.1)
+Edge IPv6: 2001:db8:85a3::8a2e:370:7334
+PAN-format Candidate: ABCDE1234F
+Aadhaar-format Candidate: 2345 6789 0123
+Test Card Candidate (Luhn-valid): 4111-1111-1111-1111
+Rejected Card Noise (Luhn-invalid): 4111-1111-1111-1112
+Safe Reference ID: TICKET-DEMO-2026

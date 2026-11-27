@@ -1,0 +1,3 @@
+TicketID,ReporterName,PrimaryEmail,EscalationEmail,Mobile,AuditFormulaTest,Balance,Notes
+INC-101,"Patel, Aarav",aarav.patel@example.test,secops.lead@example.test,+91 98765 43210,=1+1,-42.50,"Shared IP 192.0.2.14"
+INC-102,Meera Nair,AARAV.PATEL@example.test,aarav.patel@example.test,9876543210,+1-2,120.00,"Card test 4111-1111-1111-1111"

@@ -1,0 +1,139 @@
+/* NULVYRA Design System Tokens — INDUSTRIAL EMBER (BOLD EDITION)
+ * Zero external CDN dependencies; relies on local fonts and system fallbacks.
+ */
+
+:root {
+  /* Core Backgrounds */
+  --bg-canvas: #0B0908;
+  --bg-base: #171310;
+  --bg-surface: #171310;
+  --bg-surface-elevated: #201A16;
+  --bg-surface-subtle: #110E0C;
+  --bg-overlay: rgba(11, 9, 8, 0.84);
+
+  /* Borders & Dividers */
+  --border-primary: #382D27;
+  --border-secondary: #2A211B;
+  --divider-subtle: #332820;
+  --border-default: #382D27;
+  --border-subtle: #2A211B;
+  --border-strong: rgba(209, 123, 85, 0.44);
+  --border-accent: rgba(184, 95, 61, 0.72);
+
+  /* Typography Colors */
+  --text-primary: #F2ECE7;
+  --text-secondary: #B9AAA0;
+  --text-muted: #85766E;
+  --text-inverse: #0B0908;
+
+  /* Copper Brand Accents */
+  --copper-primary: #B85F3D;
+  --copper-bright: #D17B55;
+  --copper-dark: #914E35;
+  --rust-accent: #B87554;
+
+  /* Shared Semantic Accent Aliases (used across components & dashboard) */
+  --accent-primary: #B85F3D;
+  --accent-primary-hover: #D17B55;
+  --accent-primary-active: #914E35;
+  --accent-secondary: #D17B55;
+  --accent-glow: rgba(184, 95, 61, 0.16);
+  --accent-surface: rgba(184, 95, 61, 0.12);
+
+  /* Status Colors */
+  --status-success: #5F8266;
+  --status-success-text: #8CB394;
+  --status-success-bg: rgba(95, 130, 102, 0.14);
+  --status-success-border: rgba(95, 130, 102, 0.38);
+
+  --status-warning: #D09A52;
+  --status-warning-text: #E2B370;
+  --status-warning-bg: rgba(208, 154, 82, 0.13);
+  --status-warning-border: rgba(208, 154, 82, 0.36);
+
+  --status-critical: #B94C43;
+  --status-danger: #B94C43;
+  --status-danger-text: #E07D75;
+  --status-danger-bg: rgba(185, 76, 67, 0.14);
+  --status-danger-border: rgba(185, 76, 67, 0.38);
+
+  --status-neutral: #85766E;
+  --status-neutral-bg: rgba(185, 170, 160, 0.08);
+  --status-neutral-border: #382D27;
+
+  /* Focus Ring */
+  --focus-ring-color: #D17B55;
+  --focus-ring-offset: #0B0908;
+
+  /* Typography Families (Local / System Stacks) */
+  --font-heading: "Manrope", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography Scale */
+  --text-hero-size: clamp(2.375rem, 4.8vw, 3.85rem);
+  --text-hero-line: 1.05;
+  --text-display-size: var(--text-hero-size);
+  --text-display-line: var(--text-hero-line);
+  --text-page-size: clamp(1.625rem, 2.8vw, 2.375rem);
+  --text-page-line: 1.15;
+  --text-section-size: clamp(1.1875rem, 1.7vw, 1.4375rem);
+  --text-section-line: 1.28;
+  --text-subsection-size: 1.0625rem;
+  --text-subsection-line: 1.35;
+  --text-body-lg-size: 1.0625rem;
+  --text-body-lg-line: 1.65;
+  --text-body-size: 0.9375rem;
+  --text-body-line: 1.62;
+  --text-secondary-size: 0.875rem;
+  --text-secondary-line: 1.56;
+  --text-label-size: 0.8125rem;
+  --text-label-line: 1.4;
+  --text-meta-size: 0.75rem;
+  --text-meta-line: 1.45;
+
+  /* Spacing & Layout */
+  --container-max: 1220px;
+  --dashboard-max: 1440px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 72px;
+  --header-height: 68px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.36);
+  --shadow-surface: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(242, 236, 231, 0.04);
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(242, 236, 231, 0.05);
+  --shadow-accent: 0 1px 0 rgba(242, 236, 231, 0.14) inset, 0 8px 24px rgba(184, 95, 61, 0.24);
+
+  /* Motion Timing & Easing */
+  --duration-fast: 160ms;
+  --duration-button: 190ms;
+  --duration-nav: 200ms;
+  --duration-hover: 220ms;
+  --duration-normal: 240ms;
+  --duration-page: 260ms;
+  --duration-drawer: 280ms;
+  --duration-sidebar: 280ms;
+  --duration-timeline: 420ms;
+  --duration-reveal: 480ms;
+  --duration-chart: 540ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-subtle: cubic-bezier(0.25, 0.1, 0.25, 1);
+}

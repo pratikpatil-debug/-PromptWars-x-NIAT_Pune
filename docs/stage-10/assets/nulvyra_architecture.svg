@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" width="1440" height="780" role="img" aria-label="NULVYRA Client-Side Browser Architecture and Privacy Boundary Diagram">
+  <defs>
+    <marker id="arrowCopper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D17B55" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8CB394" />
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B9AAA0" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1440" height="780" fill="#0B0908" />
+
+  <!-- Header Strip -->
+  <text x="56" y="54" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="2.2">NULVYRA · CLIENT-SIDE ARCHITECTURE &amp; PRIVACY BOUNDARY</text>
+  <text x="56" y="88" fill="#F2ECE7" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="700">Zero-Transmission Browser Pipeline ("Your Identity Stays Yours.")</text>
+
+  <!-- Outer Browser Trust Boundary -->
+  <rect x="48" y="114" width="1344" height="534" rx="18" fill="#110E0C" stroke="#D17B55" stroke-width="2" stroke-dasharray="10 6" />
+  <rect x="70" y="100" width="388" height="28" rx="6" fill="#201A16" stroke="#D17B55" stroke-width="1.5" />
+  <text x="86" y="119" fill="#F2ECE7" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">STRICT BROWSER EXECUTION BOUNDARY (REACT MEMORY)</text>
+
+  <!-- Step 1: User Input -->
+  <rect x="78" y="164" width="220" height="148" rx="12" fill="#171310" stroke="#382D27" stroke-width="1.5" />
+  <text x="96" y="192" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">01 · USER INPUT</text>
+  <text x="96" y="218" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Raw Text / File Upload</text>
+  <text x="96" y="244" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">SplitEditor.tsx</text>
+  <text x="96" y="264" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">DocumentDropzone.tsx</text>
+  <text x="96" y="290" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="11">Plaintext · .TXT · .CSV</text>
+
+  <!-- Step 2: Local Ingestion & Encoding -->
+  <rect x="336" y="164" width="248" height="148" rx="12" fill="#171310" stroke="#382D27" stroke-width="1.5" />
+  <text x="352" y="192" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">02 · LOCAL INGESTION</text>
+  <text x="352" y="218" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Validate, Decode &amp; Parse</text>
+  <text x="352" y="244" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">fileValidator.ts (BOM / Magic)</text>
+  <text x="352" y="264" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">txtProcessor.ts · csvParser.ts</text>
+  <text x="352" y="290" fill="#E2B370" font-family="ui-monospace, Consolas, monospace" font-size="11">Caps: 2MB TXT / 5MB CSV (150k)</text>
+
+  <!-- Step 3: PII Detection & Classification -->
+  <rect x="622" y="164" width="260" height="148" rx="12" fill="#171310" stroke="#B85F3D" stroke-width="1.5" />
+  <text x="638" y="192" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">03 · DETECTION &amp; VALIDATION</text>
+  <text x="638" y="218" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">16 Rule / Heuristic Detectors</text>
+  <text x="638" y="244" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">detectPii.ts · detectorRegistry.ts</text>
+  <text x="638" y="264" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">Luhn · IPv4/6 · Date · Overlap</text>
+  <text x="638" y="290" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="11">Deduplication + Review Gating</text>
+
+  <!-- Step 4: Sanitization Engine -->
+  <rect x="920" y="164" width="234" height="148" rx="12" fill="#171310" stroke="#B85F3D" stroke-width="1.5" />
+  <text x="936" y="192" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">04 · SANITIZATION ENGINE</text>
+  <text x="936" y="218" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Transform Selected Spans</text>
+  <text x="936" y="244" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">fullMaskEngine · partialMaskEngine</text>
+  <text x="936" y="264" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="11">pseudonymizationEngine.ts</text>
+  <text x="936" y="290" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="11">In-Memory Placeholder Registry</text>
+
+  <!-- Step 5: Side-by-Side Diff & Verification -->
+  <rect x="1192" y="164" width="176" height="148" rx="12" fill="#201A16" stroke="#D17B55" stroke-width="1.5" />
+  <text x="1208" y="192" fill="#D17B55" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">05 · COMPARISON</text>
+  <text x="1208" y="218" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Verify &amp; Diff</text>
+  <text x="1208" y="244" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">textDiffEngine.ts</text>
+  <text x="1208" y="264" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">csvDiffEngine.ts</text>
+  <text x="1208" y="290" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="11">O(log L) + Graphemes</text>
+
+  <!-- Top Row Connectors -->
+  <line x1="298" y1="238" x2="332" y2="238" stroke="#D17B55" stroke-width="2" marker-end="url(#arrowCopper)" />
+  <line x1="584" y1="238" x2="618" y2="238" stroke="#D17B55" stroke-width="2" marker-end="url(#arrowCopper)" />
+  <line x1="882" y1="238" x2="916" y2="238" stroke="#D17B55" stroke-width="2" marker-end="url(#arrowCopper)" />
+  <line x1="1154" y1="238" x2="1188" y2="238" stroke="#D17B55" stroke-width="2" marker-end="url(#arrowCopper)" />
+
+  <!-- Bottom Row Inside Boundary -->
+  <!-- Document & Formula Safeguards -->
+  <rect x="78" y="380" width="384" height="132" rx="12" fill="#171310" stroke="#382D27" stroke-width="1.5" />
+  <text x="98" y="408" fill="#E2B370" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">DOCUMENT INTEGRITY &amp; CSV SAFETY</text>
+  <text x="98" y="434" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Cell-Level Transform &amp; Formula Guard</text>
+  <text x="98" y="460" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">csvSanitizer.ts · integrityVerifier.ts</text>
+  <text x="98" y="482" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">formulaInjectionGuard.ts ('= / '+ / Unicode pad)</text>
+
+  <!-- Memory-Only Session & Controls -->
+  <rect x="498" y="380" width="424" height="132" rx="12" fill="#171310" stroke="#382D27" stroke-width="1.5" />
+  <text x="518" y="408" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">STATE ISOLATION &amp; SELECTION BUCKETS</text>
+  <text x="518" y="434" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">DashboardUIProvider (In-Memory Session)</text>
+  <text x="518" y="460" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">entitySelectionManager.ts · undoRedoManager.ts</text>
+  <text x="518" y="482" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="12">Default: Zero localStorage · Clear Session Wipe</text>
+
+  <!-- Metadata-Only Audit Ledger -->
+  <rect x="958" y="380" width="410" height="132" rx="12" fill="#171310" stroke="#5F8266" stroke-width="1.5" />
+  <text x="978" y="408" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">PRIVACY-SAFE AUDIT METADATA LAYER</text>
+  <text x="978" y="434" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Counts, Formats &amp; Settings Only</text>
+  <text x="978" y="460" fill="#B9AAA0" font-family="ui-monospace, Consolas, monospace" font-size="12">auditReportGenerator.ts · auditRetentionStore.ts</text>
+  <text x="978" y="482" fill="#E07D75" font-family="ui-monospace, Consolas, monospace" font-size="12">Blocks rawText, matchedValue, placeholderMap</text>
+
+  <!-- Internal vertical / connecting arrows -->
+  <line x1="1280" y1="312" x2="1280" y2="344" stroke="#B9AAA0" stroke-width="1.5" />
+  <line x1="1280" y1="344" x2="270" y2="344" stroke="#B9AAA0" stroke-width="1.5" />
+  <line x1="270" y1="344" x2="270" y2="374" stroke="#B9AAA0" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+  <line x1="710" y1="312" x2="710" y2="374" stroke="#B9AAA0" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+  <line x1="1162" y1="344" x2="1162" y2="374" stroke="#8CB394" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+
+  <!-- Bottom Export Row Outside Runtime Memory -> User Machine -->
+  <rect x="78" y="544" width="590" height="82" rx="12" fill="#201A16" stroke="#5F8266" stroke-width="1.5" />
+  <text x="98" y="574" fill="#8CB394" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">EXPLICIT LOCAL EXPORT (USER-INITIATED)</text>
+  <text x="98" y="600" fill="#F2ECE7" font-family="system-ui, sans-serif" font-size="15" font-weight="600">Sanitized TXT / CSV &amp; JSON / TXT / CSV Audit Reports (Blob URL Auto-Revoked)</text>
+
+  <!-- Explicitly Absent / Blocked Zone -->
+  <rect x="710" y="544" width="658" height="82" rx="12" fill="#171310" stroke="#B94C43" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="730" y="574" fill="#E07D75" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">NON-EXISTENT / ZERO TRANSMISSION PATHS</text>
+  <text x="730" y="600" fill="#B9AAA0" font-family="system-ui, sans-serif" font-size="14">No Backend Server · No Database · No External AI APIs · No Analytics · Zero fetch() / XHR Calls</text>
+
+  <!-- Export arrows -->
+  <line x1="270" y1="512" x2="270" y2="538" stroke="#8CB394" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="1080" y1="512" x2="672" y2="584" stroke="#8CB394" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowGreen)" />
+
+  <!-- Footer Verification Note -->
+  <text x="56" y="704" fill="#B9AAA0" font-family="system-ui, sans-serif" font-size="14">Architecture derived directly from verified NULVYRA source modules under src/features/ and verified in headless Chromium CDP (0 external network requests).</text>
+  <text x="56" y="734" fill="#85766E" font-family="ui-monospace, Consolas, monospace" font-size="12">NULVYRA — Your Identity Stays Yours. · Opt-in metadata retention uses localStorage strictly when enabled by the user.</text>
+</svg>

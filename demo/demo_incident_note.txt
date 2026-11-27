@@ -1,0 +1,9 @@
+NULVYRA Synthetic TXT Document Demo (ALL DATA IS FICTIONAL)
+Document Ref: INCIDENT-LOG-CRLF-01
+Primary Engineer: aarav.patel@example.test
+Escalation Copy: AARAV.PATEL@example.test
+Hotline: +91 98765 43210
+Tax Reference: ABCDE1234F
+Gateway Trace: 192.0.2.44
+Multilingual Verification: ग्राहक सुरक्षा 🛡️ आधार-प्रारूप 2345 6789 0123
+Closing Note: Keep CRLF line endings and safe prose unchanged.
